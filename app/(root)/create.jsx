@@ -1,0 +1,200 @@
+import React, { useState } from 'react'
+import {
+  View,
+  Text,
+  Alert,
+  TouchableOpacity,
+  TextInput,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Platform
+} from 'react-native'
+import { useRouter } from "expo-router"
+import { useUser } from "@clerk/clerk-expo"
+import { API_URL } from '../../constants/api'
+import { styles } from "../../assets/styles/create.styles"
+import { COLORS } from '../../constants/colors'
+import { Ionicons } from "@expo/vector-icons"
+
+const CATEGORIES = [
+  { id: "food", name: "Food & Drinks", icon: "fast-food" },
+  { id: "shopping", name: "Shopping", icon: "cart" },
+  { id: "transportation", name: "Transportation", icon: "car" },
+  { id: "entertainment", name: "Entertainment", icon: "film" },
+  { id: "bills", name: "Bills", icon: "receipt" },
+  { id: "health", name: "Health", icon: "medkit" },
+  { id: "education", name: "Education", icon: "school" },
+  { id: "travel", name: "Travel", icon: "airplane" },
+  { id: "pets", name: "Pets", icon: "paw" },
+  { id: "sports", name: "Sports", icon: "football" },
+  { id: "gifts", name: "Gifts", icon: "gift" },
+  { id: "house", name: "Housing", icon: "home" },
+  { id: "utilities", name: "Utilities", icon: "bulb" },
+  { id: "subscriptions", name: "Subscriptions", icon: "repeat" },
+  { id: "other", name: "Other", icon: "ellipsis-horizontal" },
+]
+
+const CreateScreen = () => {
+  const router = useRouter()
+  const { user } = useUser()
+
+  const [title, setTitle] = useState("")
+  const [amount, setAmount] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleCreate = async () => {
+    if (!title.trim()) return Alert.alert("Error", "Please enter a transaction title")
+
+    const normalizedAmount = amount.replace(",", ".")
+
+    if (!normalizedAmount || isNaN(parseFloat(normalizedAmount)) || parseFloat(normalizedAmount) <= 0) {
+      Alert.alert("Error", "Please enter a valid amount")
+      return
+    }
+
+    const amountNumber = parseFloat(normalizedAmount)
+    if (amountNumber >= 1000000) {
+      Alert.alert("Error", "Amount cannot be more than 999,999.99")
+      return
+    }
+
+    if (!selectedCategory) return Alert.alert("Error", "Please select a category")
+
+    setIsLoading(true)
+    try {
+      const formattedAmount = -Math.abs(amountNumber)
+
+      const response = await fetch(`${API_URL}/transactions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: user.id,
+          title,
+          amount: formattedAmount,
+          category: selectedCategory,
+        }),
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to create transaction")
+      }
+
+      Alert.alert("Success", "Transaction created successfully")
+      router.back()  // <- Aquí volvemos para que la lista se refresque
+
+    } catch (error) {
+      Alert.alert("Error", error.message || "Failed to create transaction")
+      console.error("Error creating transaction:", error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          <View style={styles.container}>
+            {/* HEADER */}
+            <View style={styles.header}>
+              <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+                <Ionicons name="arrow-back" size={24} color={COLORS.text} />
+              </TouchableOpacity>
+              <Text style={styles.headerTitle}>New Expense</Text>
+              <TouchableOpacity
+                style={[styles.saveButtonContainer, isLoading && styles.saveButtonDisabled]}
+                onPress={handleCreate}
+                disabled={isLoading}
+              >
+                <Text style={styles.saveButton}>{isLoading ? "Saving..." : "Save"}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.card}>
+              {/* AMOUNT INPUT */}
+              <View style={styles.amountContainer}>
+                <TextInput
+                  style={styles.amountInput}
+                  placeholder="0.00"
+                  placeholderTextColor={COLORS.textLight}
+                  value={amount}
+                  onChangeText={setAmount}
+                  keyboardType="decimal-pad"
+                />
+                <Text style={styles.currencySymbol}>€</Text>
+              </View>
+
+              {/* TITLE INPUT */}
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="create-outline"
+                  size={22}
+                  color={COLORS.textLight}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Transaction Title"
+                  placeholderTextColor={COLORS.textLight}
+                  value={title}
+                  onChangeText={setTitle}
+                />
+              </View>
+
+              {/* CATEGORY */}
+              <Text style={styles.sectionTitle}>
+                <Ionicons name="pricetag-outline" size={16} color={COLORS.text} /> Category
+              </Text>
+
+              <View style={styles.categoryGrid}>
+                {CATEGORIES.map(category => (
+                  <TouchableOpacity
+                    key={category.id}
+                    style={[
+                      styles.categoryButton,
+                      selectedCategory == category.name && styles.categoryButtonActive,
+                    ]}
+                    onPress={() => setSelectedCategory(category.name)}
+                  >
+                    <Ionicons
+                      name={category.icon}
+                      size={20}
+                      color={selectedCategory == category.name ? COLORS.white : COLORS.text}
+                      style={styles.categoryIcon}
+                    />
+                    <Text
+                      style={[
+                        styles.categoryButtonText,
+                        selectedCategory == category.name && styles.categoryButtonTextActive,
+                      ]}
+                    >
+                      {category.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {isLoading && (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={COLORS.primary} />
+              </View>
+            )}
+          </View>
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
+  )
+}
+
+export default CreateScreen
