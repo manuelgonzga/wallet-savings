@@ -130,6 +130,8 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
     thresholdAccumulated.push(acumulado);
   });
 
+  const finalThresholdLine = data.map((value, idx) => value + thresholdAccumulated[idx]);
+
   const darkGreen = "#15803D";
 
   return (
@@ -202,7 +204,7 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
               <Text style={{ color: COLORS.white, fontSize: 13, lineHeight: 18 }}>
                 📈 <Text style={{ fontWeight: "bold" }}>Spending Graph:</Text> Visualize your daily expenses compared to your daily budget threshold.
                 {"\n\n"}
-                📊 <Text style={{ fontWeight: "bold" }}>Threshold Line:</Text> The red line shows your daily accumulated budget minus the actual expenses of each day.
+                📊 <Text style={{ fontWeight: "bold" }}>Threshold Line:</Text> Watch your trends and try to stay below your red line — your limit to keep you on track and avoid overspending. Every smart choice builds a stronger future!
                 {"\n\n"}
                 💡 <Text style={{ fontStyle: "italic" }}>
                   Tip: Keep an eye on your trends, and remember — every smart choice today builds a stronger financial future!
@@ -246,9 +248,9 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
               color: (opacity = 1) => `rgba(21, 128, 61, ${opacity})`,
             },
             {
-              data: thresholdAccumulated, // línea roja acumulativa ajustada
+              data: finalThresholdLine, 
               color: (opacity = 1) => `rgba(239, 68, 68, ${opacity})`,
-              strokeWidth: 4,
+              strokeDashArray: [6, 4],
             },
           ],
         }}

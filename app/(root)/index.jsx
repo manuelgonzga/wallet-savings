@@ -20,14 +20,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import PageLoader from '../../components/PageLoader';
 import { styles } from '../../assets/styles/home.styles';
 import { Ionicons } from '@expo/vector-icons';
-import { BalanceCard } from '../../components/BalanceCard';
 import { TransactionItem } from '../../components/TransactionItem';
 import NoTransactionsFound from '../../components/NoTransactionsFound';
 import { SwipeListView } from 'react-native-swipe-list-view';
 import { ResetSettingsButton } from '../../components/ResetSettingsButton';
 import PageClean from '../../components/PageClean';
 import { COLORS } from '../../constants/colors';
-import GraphCard from '../../components/GraphCard';
 import SwipeBalance from '../../components/SwipeBalance';
 import Slider from '@react-native-community/slider';
 
@@ -63,10 +61,15 @@ export default function Page() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [filterVisible, setFilterVisible] = useState(false);
-  const [filterAmount, setFilterAmount] = useState(10000);
   const [filterCategories, setFilterCategories] = useState([]);
 
   const filterOpacity = useRef(new Animated.Value(0)).current;
+
+  const [filterAmount, setFilterAmount] = useState(9999);
+
+  const maxTransactionAmount = transactions.length
+  ? Math.max(...transactions.map(tx => Math.abs(parseFloat(tx.amount))))
+  : 100
 
   useEffect(() => {
     Animated.timing(filterOpacity, {
@@ -77,7 +80,6 @@ export default function Page() {
     }).start();
   }, [filterVisible]);
 
-  // Recarga datos y settings al montar o cuando cambia userId
   useEffect(() => {
     if (userId) {
       loadData();
@@ -85,7 +87,10 @@ export default function Page() {
     }
   }, [userId, loadData, fetchSettings]);
 
-  // Recarga automática cada vez que la pantalla gana foco (vuelves de Create)
+  useEffect(() => {
+    setFilterAmount(maxTransactionAmount);
+  }, [maxTransactionAmount]);
+
   useFocusEffect(
     useCallback(() => {
       if (userId) {
@@ -103,24 +108,12 @@ export default function Page() {
     setRefreshing(false);
   };
 
-  const maxTransactionAmount = transactions.length
-    ? Math.max(...transactions.map(tx => Math.abs(parseFloat(tx.amount))))
-    : 10000;
-
-  useEffect(() => {
-    if (filterAmount > maxTransactionAmount) {
-      setFilterAmount(maxTransactionAmount);
-    }
-  }, [maxTransactionAmount]);
-
   const filteredTransactions = transactions.filter((tx) => {
     const amount = Math.abs(parseFloat(tx.amount));
     const inAmountRange = amount <= filterAmount;
 
     const txCategoryId = CATEGORIES.find(cat => cat.name === tx.category)?.id || '';
-
-    const inCategory =
-      filterCategories.length === 0 || filterCategories.includes(txCategoryId);
+    const inCategory = filterCategories.length === 0 || filterCategories.includes(txCategoryId);
 
     return inAmountRange && inCategory;
   });
@@ -291,7 +284,7 @@ export default function Page() {
           </TouchableOpacity>
         </View>
 
-        {/* FILTRO */}
+        {/* FILTRO*/}
         <Animated.View
           style={{
             position: 'absolute',
@@ -311,6 +304,7 @@ export default function Page() {
             pointerEvents: filterVisible ? 'auto' : 'none',
           }}
         >
+          {/* Botón cerrar */}
           <TouchableOpacity
             onPress={() => setFilterVisible(false)}
             style={{
@@ -328,12 +322,13 @@ export default function Page() {
             <Ionicons name="close" size={24} color="#888" />
           </TouchableOpacity>
 
+          {/* Categorías */}
           <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginTop: 12 }]}>
             Filter by Maximum Amount:
           </Text>
           <Slider
             minimumValue={0}
-            maximumValue={maxTransactionAmount}
+            maximumValue={maxTransactionAmount} 
             step={1}
             value={filterAmount}
             onValueChange={setFilterAmount}
@@ -344,8 +339,7 @@ export default function Page() {
           <Text style={{ textAlign: 'right', marginBottom: 16, fontWeight: '600', color: COLORS.primary }}>
             {filterAmount}€
           </Text>
-
-          <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginTop: -30, marginBottom: 10 }]}>
+          <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginBottom: 10, marginTop: -30}]}>
             Filter by Categories:
           </Text>
           <ScrollView
@@ -404,11 +398,9 @@ export default function Page() {
             })}
           </ScrollView>
 
+          {/* Botón Reset */}
           <TouchableOpacity
-            onPress={() => {
-              setFilterAmount(maxTransactionAmount);
-              setFilterCategories([]);
-            }}
+            onPress={() => setFilterCategories([])}
             style={{
               marginTop: 18,
               paddingVertical: 10,
