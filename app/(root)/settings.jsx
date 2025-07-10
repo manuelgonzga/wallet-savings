@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, Alert, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { COLORS } from "@/constants/colors";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { API_URL } from "../../constants/api";
-import { styles } from "../../assets/styles/settings.style";
+import { styles } from "../../assets/styles/settings.styles";
 import { useAccount } from "../../hooks/useAccount";
+import { useUserSettings } from "../../hooks/useUserSettings";
 import UsernameModal from "../../components/UsernameModal";
 import CurrencyModal from "../../components/CurrencyModal";
+import SpendingLimitModal from "../../components/SpendingLimitModal";
+import PeriodDaysModal from "../../components/PeriodDaysModal";
 import { getCurrencySymbol } from "@/constants/currencies";
 
 
@@ -18,6 +21,12 @@ export default function SettingsScreen() {
   const { user } = useUser();
   const [usernameModalVisible, setUsernameModalVisible] = useState(false);
   const [currencyModalVisible, setCurrencyModalVisible] = useState(false);
+  const [spendingLimitModalVisible, setSpendingLimitModalVisible] = useState(false);
+  const [periodDaysModalVisible, setPeriodDaysModalVisible] = useState(false);
+  const [deleteAccountModalVisible, setDeleteAccountModalVisible] = useState(false);
+  const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteCountdown, setDeleteCountdown] = useState(0);
 
   // Hook para manejar la cuenta del usuario
   const { account, fetchAccount, updateUsername, updateCurrency } = useAccount(
@@ -26,10 +35,14 @@ export default function SettingsScreen() {
     user?.emailAddresses?.[0]?.emailAddress
   );
 
+  // Hook para manejar la configuración del usuario
+  const { settings, fetchSettings, updateSpendingLimit, updatePeriodDays } = useUserSettings(userId);
+
   // Cargar información de la cuenta al montar el componente
   useEffect(() => {
     if (userId && !account.loading) {
       fetchAccount();
+      fetchSettings();
     }
   }, [userId]); // Solo depende de userId
 
@@ -71,70 +84,78 @@ export default function SettingsScreen() {
   */}
 
   const handleDeleteAccount = async () => {
-    Alert.alert(
-      "Are you absolutely sure?",
-      "This will permanently delete your account, including all your data, transactions, and preferences. This action is irreversible.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Continue",
-          style: "destructive",
-          onPress: () => {
-            // Segunda confirmación más seria
-            Alert.alert(
-              "Final Confirmation",
-              "Type CONFIRM to delete your account permanently. This cannot be undone.",
-              [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Yes, delete my account",
-                  style: "destructive",
-                  onPress: async () => {
-                    try {
-                      const token = await getToken();
+    setDeleteAccountModalVisible(true);
+  };
 
-                      const response = await fetch(`${API_URL}/account/delete-account`, {
-                        method: "POST",
-                        headers: {
-                          Authorization: `Bearer ${token}`,
-                          "Content-Type": "application/json",
-                        },
-                      });
+  const startDeleteCountdown = () => {
+    setDeleteCountdown(10);
+    const interval = setInterval(() => {
+      setDeleteCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
 
-                      if (response.ok) {
-                        Alert.alert(
-                          "Account Deleted",
-                          "Your account has been permanently deleted.",
-                          [
-                            {
-                              text: "OK",
-                              onPress: async () => {
-                                await signOut();
-                                router.replace("/sign-in");
-                              },
-                            },
-                          ],
-                          { cancelable: false }
-                        );
-                      } else {
-                        const data = await response.json();
-                        console.error("Delete account error:", data);
-                        Alert.alert("Error", data.error || "Failed to delete account.");
-                      }
-                    } catch (error) {
-                      console.error("Delete account failed:", error);
-                      Alert.alert("Error", "Failed to delete account. Please try again.");
-                    }
-                  },
-                },
-              ],
-              { cancelable: true }
-            );
-          },
+  const confirmDeleteAccount = async () => {
+    if (deleteConfirmationText.toUpperCase() !== "DELETE") {
+      Alert.alert("Error", "Please type DELETE to confirm account deletion.");
+      return;
+    }
+
+    if (deleteCountdown > 0) {
+      Alert.alert("Please wait", `You must wait ${deleteCountdown} seconds before confirming deletion.`);
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const token = await getToken();
+
+      const response = await fetch(`${API_URL}/account/delete-account`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
         },
-      ],
-      { cancelable: true }
-    );
+      });
+
+      if (response.ok) {
+        setDeleteAccountModalVisible(false);
+        Alert.alert(
+          "Account Deleted",
+          "Your account has been permanently deleted.",
+          [
+            {
+              text: "OK",
+              onPress: async () => {
+                await signOut();
+                router.replace("/sign-in");
+              },
+            },
+          ],
+          { cancelable: false }
+        );
+      } else {
+        const data = await response.json();
+        console.error("Delete account error:", data);
+        Alert.alert("Error", data.error || "Failed to delete account.");
+      }
+    } catch (error) {
+      console.error("Delete account failed:", error);
+      Alert.alert("Error", "Failed to delete account. Please try again.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteAccountModalVisible(false);
+    setDeleteConfirmationText("");
+    setDeleteCountdown(0);
   };
 
 
@@ -230,7 +251,28 @@ export default function SettingsScreen() {
               </Text>
             }
           />
-          <SettingItem icon="bar-chart-outline" color={COLORS.primary} text="Change Spending Limit" onPress={() => {}} />
+          <SettingItem 
+            icon="bar-chart-outline" 
+            color={COLORS.primary} 
+            text="Change Spending Limit" 
+            onPress={() => setSpendingLimitModalVisible(true)}
+            rightElement={
+              <Text style={styles.valueText}>
+                {getCurrencySymbol(account.currency)}{settings.total_amount || 0}
+              </Text>
+            }
+          />
+          <SettingItem 
+            icon="calendar-outline" 
+            color={COLORS.primary} 
+            text="Change Budget Period" 
+            onPress={() => setPeriodDaysModalVisible(true)}
+            rightElement={
+              <Text style={styles.valueText}>
+                {settings.period_days || 0} days
+              </Text>
+            }
+          />
           <SettingItem
             icon="moon-outline"
             color={COLORS.primary}
@@ -283,6 +325,118 @@ export default function SettingsScreen() {
         currentCurrency={account.currency}
         onUpdate={updateCurrency}
       />
+
+      <SpendingLimitModal
+        visible={spendingLimitModalVisible}
+        onClose={() => setSpendingLimitModalVisible(false)}
+        currentLimit={settings.total_amount}
+        currency={account.currency}
+        onUpdate={updateSpendingLimit}
+      />
+
+      <PeriodDaysModal
+        visible={periodDaysModalVisible}
+        onClose={() => setPeriodDaysModalVisible(false)}
+        currentPeriodDays={settings.period_days}
+        onUpdate={updatePeriodDays}
+      />
+
+      {/* Delete Account Modal */}
+      <Modal
+        visible={deleteAccountModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={closeDeleteModal}
+      >
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity 
+            style={styles.modalOverlayTouchable} 
+            activeOpacity={1} 
+            onPress={closeDeleteModal}
+          >
+            <KeyboardAvoidingView 
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+              style={styles.modalContainer}
+            >
+              <TouchableOpacity 
+                activeOpacity={1} 
+                onPress={(e) => e.stopPropagation()}
+              >
+                <View style={styles.deleteModalContent}>
+                <View style={styles.deleteModalHeader}>
+                  <Ionicons name="warning" size={32} color={COLORS.expense} />
+                  <Text style={styles.deleteModalTitle}>Delete Account</Text>
+                  <TouchableOpacity onPress={closeDeleteModal} style={styles.modalCloseButton}>
+                    <Ionicons name="close" size={24} color={COLORS.text} />
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={styles.deleteModalWarning}>
+                  ⚠️ This action is <Text style={styles.deleteModalWarningBold}>permanent and irreversible</Text>
+                </Text>
+
+                <Text style={styles.deleteModalDescription}>
+                  Deleting your account will permanently remove:
+                </Text>
+
+                <View style={styles.deleteModalList}>
+                  <Text style={styles.deleteModalListItem}>• All your transactions and financial data</Text>
+                  <Text style={styles.deleteModalListItem}>• Your spending limits and budget settings</Text>
+                  <Text style={styles.deleteModalListItem}>• Your account preferences and currency settings</Text>
+                  <Text style={styles.deleteModalListItem}>• Your username and profile information</Text>
+                </View>
+
+                <View style={styles.deleteModalInputContainer}>
+                  <Text style={styles.deleteModalInputLabel}>
+                    To confirm, type <Text style={styles.deleteModalInputLabelBold}>DELETE</Text> below:
+                  </Text>
+                  <TextInput
+                    style={styles.deleteModalInput}
+                    value={deleteConfirmationText}
+                    onChangeText={(text) => {
+                      setDeleteConfirmationText(text);
+                      if (text.toUpperCase() === "DELETE" && deleteCountdown === 0) {
+                        startDeleteCountdown();
+                      }
+                    }}
+                    placeholder="Type DELETE to confirm"
+                    placeholderTextColor={COLORS.textSecondary}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    autoCorrect={false}
+                    editable={!isDeleting}
+                  />
+                </View>
+
+                <View style={styles.deleteModalButtonContainer}>
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.modalCancelButton]}
+                    onPress={closeDeleteModal}
+                    disabled={isDeleting}
+                  >
+                    <Text style={styles.modalCancelButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={[
+                      styles.modalButton, 
+                      styles.deleteModalDeleteButton,
+                      (deleteConfirmationText.toUpperCase() !== "DELETE" || deleteCountdown > 0 || isDeleting) && styles.modalDisabledButton
+                    ]}
+                    onPress={confirmDeleteAccount}
+                    disabled={deleteConfirmationText.toUpperCase() !== "DELETE" || deleteCountdown > 0 || isDeleting}
+                  >
+                    <Text style={styles.deleteModalDeleteButtonText}>
+                      {isDeleting ? "Deleting..." : deleteCountdown > 0 ? `Wait ${deleteCountdown}s` : "Delete Forever"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+              </TouchableOpacity>
+            </KeyboardAvoidingView>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </View>
   );
 }

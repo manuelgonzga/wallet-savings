@@ -68,6 +68,80 @@ export const useUserSettings = (userId) => {
     }
   };
 
+  // Actualizar solo el límite de gasto (mantiene period_days y start_date)
+  const updateSpendingLimit = useCallback(async (newTotalAmount) => {
+    try {
+      const response = await fetch(`${API_URL}/settings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          total_amount: newTotalAmount,
+          period_days: settings.period_days, // Mantener el período actual
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update spending limit");
+      }
+
+      const data = await response.json();
+      setSettings(prev => ({
+        ...prev,
+        total_amount: data.total_amount,
+        // Asegurar que se mantenga la start_date
+        start_date: data.start_date || prev.start_date,
+      }));
+
+      Alert.alert("Success", "Spending limit updated successfully");
+      return true;
+    } catch (error) {
+      console.error("Error updating spending limit:", error);
+      Alert.alert("Error", error.message);
+      return false;
+    }
+  }, [userId, settings.period_days]);
+
+  // Actualizar solo el período de días (mantiene total_amount y start_date)
+  const updatePeriodDays = useCallback(async (newPeriodDays) => {
+    try {
+      const response = await fetch(`${API_URL}/settings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          total_amount: settings.total_amount, // Mantener el límite actual
+          period_days: newPeriodDays,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update budget period");
+      }
+
+      const data = await response.json();
+      setSettings(prev => ({
+        ...prev,
+        period_days: data.period_days,
+        // Asegurar que se mantenga la start_date
+        start_date: data.start_date || prev.start_date,
+      }));
+
+      Alert.alert("Success", "Budget period updated successfully");
+      return true;
+    } catch (error) {
+      console.error("Error updating budget period:", error);
+      Alert.alert("Error", error.message);
+      return false;
+    }
+  }, [userId, settings.total_amount]);
+
   // Eliminar configuración del usuario
   const deleteSettings = async () => {
     try {
@@ -92,6 +166,8 @@ export const useUserSettings = (userId) => {
     settings,
     fetchSettings,
     saveSettings,
+    updateSpendingLimit,
+    updatePeriodDays,
     deleteSettings,
   };
 };

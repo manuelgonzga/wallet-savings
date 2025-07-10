@@ -101,6 +101,7 @@ export default function Page() {
   useFocusEffect(
     useCallback(() => {
       if (userId) {
+        console.log("Index - Screen focused, refreshing data...");
         loadData();
         fetchSettings();
         fetchAccount(); // Actualizar info de cuenta cuando la pantalla recibe foco
@@ -109,11 +110,13 @@ export default function Page() {
   );
 
   const onRefresh = async () => {
+    console.log("Index - Manual refresh triggered");
     setRefreshing(true);
     if (userId) {
       await Promise.all([loadData(), fetchSettings()]);
       // Refrescar account solo si es necesario
       await fetchAccount();
+      console.log("Index - Refresh completed");
     }
     setRefreshing(false);
   };
@@ -239,10 +242,17 @@ export default function Page() {
       settings.period_days === 0 &&
       (settings.start_date === "" || !settings.start_date));
 
+  console.log("Index - Username resolution:", {
+    accountUsername: account.username,
+    accountLoading: account.loading,
+    finalUsername: username,
+    userEmail: user?.emailAddresses?.[0]?.emailAddress
+  });
+
   if (isLoading && !refreshing) return <PageLoader />;
 
   if (noSettings) {
-    return <PageClean summary={summary} settings={settings} transactions={[]} />;
+    return <PageClean summary={summary} settings={settings} transactions={[]} username={username} currency={account.currency} />;
   }
 
   const handleDeleteTransaction = (id) => {
@@ -302,6 +312,14 @@ export default function Page() {
           transactions={transactions} 
           currency={account.currency}
         />
+
+        {/* Log para debugging */}
+        {console.log("Index - Passing data to SwipeBalance:", {
+          summary,
+          settings,
+          transactionsCount: transactions?.length || 0,
+          currency: account.currency
+        })}
 
         {/* TRANSACTIONS HEADER */}
         <View style={[styles.transactionsHeaderContainer, styles.indexTransactionsHeader]}>

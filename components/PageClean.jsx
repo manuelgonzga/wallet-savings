@@ -6,14 +6,21 @@ import { styles } from '../assets/styles/home.styles';
 import { TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-export default function PageClean({ summary, settings, transactions }) {
+export default function PageClean({ summary, settings, transactions, username: propUsername, currency = "USD" }) {
   const { user } = useUser();
   const router = useRouter();
 
+  // Use the username passed as prop, fallback to email-based username, or 'User'
+  const username = propUsername || 
+    (user?.emailAddresses?.[0]?.emailAddress
+      ? String(user.emailAddresses[0].emailAddress.split('@')[0].split('.')[0].replace(/\d+$/, ''))
+      : 'User');
 
-  const username = user?.emailAddresses?.[0]?.emailAddress
-    ? String(user.emailAddresses[0].emailAddress.split('@')[0].split('.')[0].replace(/\d+$/, ''))
-    : 'User';
+  console.log("PageClean - Username resolution:", {
+    propUsername,
+    finalUsername: username,
+    userEmail: user?.emailAddresses?.[0]?.emailAddress
+  });
 
   return (
     <View style={styles.container}>
@@ -47,7 +54,7 @@ export default function PageClean({ summary, settings, transactions }) {
         </View>
 
         {/* BALANCE CARD */}
-        <BalanceCard summary={summary} settings={settings} transactions={transactions} />
+        <BalanceCard summary={summary} settings={settings} transactions={transactions} currency={currency} />
 
         {/* Aquí NO se muestran transacciones ni ResetSettingsButton */}
       </View>

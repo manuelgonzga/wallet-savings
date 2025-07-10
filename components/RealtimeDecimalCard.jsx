@@ -13,14 +13,27 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipOpacity = useRef(new Animated.Value(0)).current;
 
-  const totalAmount = parseFloat(settings.total_amount) || 0;
-  const periodDays = parseInt(settings.period_days) || 1;
+  // Valores con validaciones robustas
+  const totalAmount = Math.max(0, parseFloat(settings?.total_amount) || 0);
+  const periodDays = Math.max(1, parseInt(settings?.period_days) || 1);
   const totalTenths = periodDays * 24 * 60 * 60 * 10;
 
   const increment = totalAmount / totalTenths; // incremento cada 0.1s
   const perSecond = increment * 10;
 
   const progressAnim = useRef(new Animated.Value(0)).current;
+
+  // Log para debugging
+  useEffect(() => {
+    console.log("RealtimeDecimalCard - Settings updated:", {
+      total_amount: settings?.total_amount,
+      period_days: settings?.period_days,
+      start_date: settings?.start_date,
+      totalAmount,
+      periodDays,
+      increment
+    });
+  }, [settings, totalAmount, periodDays, increment]);
 
   // Colores
   const negativeBase = "#D32F2F"; // Rojo oscuro
@@ -73,76 +86,112 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
   };
 
   useEffect(() => {
-    if (!settings.start_date) {
-      console.warn("Start date not set in settings");
+    if (!settings?.start_date || !settings?.total_amount || !settings?.period_days) {
+      console.warn("Missing required settings for RealtimeDecimalCard");
       return;
     }
 
-    const startDateRaw = settings.start_date;
-    const [year, month, day] = startDateRaw.split("T")[0].split("-").map(Number);
-    const startDateLocal = new Date(year, month - 1, day, 0, 0, 0);
-
-    const deadline = new Date(startDateLocal);
-    deadline.setDate(deadline.getDate() + periodDays);
-
-    const msInDay = 24 * 60 * 60 * 1000;
-
-    const now = new Date();
-
-    const daysPassed = Math.max(0, Math.floor(
-      (new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
-        new Date(startDateLocal.getFullYear(), startDateLocal.getMonth(), startDateLocal.getDate())) /
-        msInDay
-    ));
-
-    const perDayAmount = totalAmount / periodDays;
-
-    const secondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    const tenthsToday = secondsToday * 10;
-
-    const todayAmount = (tenthsToday * perDayAmount) / 864000;
-
-    const totalAccumulated = daysPassed * perDayAmount + todayAmount;
-
-    // Solo contar gastos del período actual (desde start_date)
-    const totalExpenses = (transactions || []).reduce((sum, tx) => {
-      if (!tx.created_at) return sum;
+    try {
+      const startDateRaw = settings.start_date;
+      const [year, month, day] = startDateRaw.split("T")[0].split("-").map(Number);
       
-      const txDate = new Date(tx.created_at);
-      const amt = parseFloat(tx.amount);
-      
-      // Solo gastos negativos Y dentro del período de presupuesto
-      if (!isNaN(amt) && amt < 0 && txDate >= startDateLocal) {
-        return sum + Math.abs(amt);
-      }
-      return sum;
-    }, 0);
-
-    const totalAccumulatedNet = totalAccumulated - totalExpenses;
-
-    setCurrentValue(totalAccumulatedNet);
-
-    const interval = setInterval(() => {
-      const nowInner = new Date();
-      if (nowInner >= deadline) {
-        clearInterval(interval);
-        // Al final del período, calcular gastos finales solo del período
-        const finalExpenses = (transactions || []).reduce((sum, tx) => {
-          if (!tx.created_at) return sum;
-          const txDate = new Date(tx.created_at);
-          const amt = parseFloat(tx.amount);
-          if (!isNaN(amt) && amt < 0 && txDate >= startDateLocal) {
-            return sum + Math.abs(amt);
-          }
-          return sum;
-        }, 0);
-        setCurrentValue(totalAmount - finalExpenses);
+      // Validar que las partes de la fecha sean válidas
+      if (isNaN(year) || isNaN(month) || isNaN(day)) {
+        console.warn("Invalid date format in settings:", startDateRaw);
         return;
       }
-      setCurrentValue((prev) => prev + increment);
-    }, 100);
+      
+      const startDateLocal = new Date(year, month - 1, day, 0, 0, 0);
+      
+      // Validar que la fecha sea válida
+      if (isNaN(startDateLocal.getTime())) {
+        console.warn("Invalid start date:", startDateLocal);
+        return;
+      }
 
-    return () => clearInterval(interval);
+      const deadline = new Date(startDateLocal);
+      deadline.setDate(deadline.getDate() + periodDays);
+
+      const msInDay = 24 * 60 * 60 * 1000;
+
+      const now = new Date();
+
+      const daysPassed = Math.max(0, Math.floor(
+        (new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
+          new Date(startDateLocal.getFullYear(), startDateLocal.getMonth(), startDateLocal.getDate())) /
+          msInDay
+      ));
+
+      const perDayAmount = totalAmount / periodDays;
+
+      const secondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const tenthsToday = secondsToday * 10;
+
+      const todayAmount = (tenthsToday * perDayAmount) / 864000;
+
+      const totalAccumulated = daysPassed * perDayAmount + todayAmount;
+
+      // Solo contar gastos del período actual (desde start_date) con validaciones robustas
+      const totalExpenses = (transactions || []).reduce((sum, tx) => {
+        if (!tx?.created_at) return sum;
+        
+        try {
+          const txDate = new Date(tx.created_at);
+          const amt = parseFloat(tx.amount);
+          
+          // Validar fecha y monto
+          if (isNaN(txDate.getTime()) || isNaN(amt)) return sum;
+          
+          // Solo gastos negativos Y dentro del período de presupuesto
+          if (amt < 0 && txDate >= startDateLocal) {
+            return sum + Math.abs(amt);
+          }
+        } catch (e) {
+          console.warn("Error processing transaction:", tx, e);
+        }
+        return sum;
+      }, 0);
+
+      const totalAccumulatedNet = totalAccumulated - totalExpenses;
+
+      console.log("RealtimeDecimalCard - Calculations:", {
+        totalAccumulated,
+        totalExpenses,
+        totalAccumulatedNet,
+        daysPassed,
+        perDayAmount: totalAmount / periodDays
+      });
+
+      setCurrentValue(totalAccumulatedNet);
+
+      const interval = setInterval(() => {
+        const nowInner = new Date();
+        if (nowInner >= deadline) {
+          clearInterval(interval);
+          // Al final del período, calcular gastos finales solo del período
+          const finalExpenses = (transactions || []).reduce((sum, tx) => {
+            if (!tx?.created_at) return sum;
+            try {
+              const txDate = new Date(tx.created_at);
+              const amt = parseFloat(tx.amount);
+              if (!isNaN(txDate.getTime()) && !isNaN(amt) && amt < 0 && txDate >= startDateLocal) {
+                return sum + Math.abs(amt);
+              }
+            } catch (e) {
+              console.warn("Error processing transaction in final calculation:", tx, e);
+            }
+            return sum;
+          }, 0);
+          setCurrentValue(totalAmount - finalExpenses);
+          return;
+        }
+        setCurrentValue((prev) => prev + increment);
+      }, 100);
+
+      return () => clearInterval(interval);
+    } catch (error) {
+      console.error("Error in RealtimeDecimalCard useEffect:", error);
+    }
   }, [increment, settings.start_date, totalAmount, periodDays, transactions]);
 
   useEffect(() => {

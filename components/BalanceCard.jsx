@@ -46,6 +46,17 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
     return () => clearInterval(interval);
   }, []);
 
+  // Log para debugging
+  useEffect(() => {
+    console.log("BalanceCard - Settings updated:", {
+      total_amount: settings?.total_amount,
+      period_days: settings?.period_days,
+      start_date: settings?.start_date
+    });
+    console.log("BalanceCard - Summary:", summary);
+    console.log("BalanceCard - Transactions count:", transactions?.length || 0);
+  }, [settings, summary, transactions]);
+
   useEffect(() => {
     let timeout;
 
@@ -85,6 +96,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
     }
   };
 
+  // Validaciones de seguridad para evitar cálculos con valores inválidos
   if (!settings?.total_amount || parseFloat(settings.total_amount) <= 0) {
     return <NoSettingsFound />;
   }
@@ -93,8 +105,9 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
-  const totalAllowed = parseFloat(settings.total_amount) || 0;
-  const days = parseInt(settings.period_days) || 1;
+  // Valores con validaciones robustas
+  const totalAllowed = Math.max(0, parseFloat(settings.total_amount) || 0);
+  const days = Math.max(1, parseInt(settings.period_days) || 1);
   const dailyLimit = totalAllowed / days;
 
   const today = getLocalDateWithoutTime(now);
@@ -104,7 +117,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
 
   if (startDateStr) {
     const startDateParsed = new Date(startDateStr);
-    if (!isNaN(startDateParsed)) {
+    if (!isNaN(startDateParsed.getTime())) {
       const startDate = getLocalDateWithoutTime(startDateParsed);
       const msInDay = 24 * 60 * 60 * 1000;
       const diffDaysRaw = Math.floor((today - startDate) / msInDay);
@@ -115,23 +128,45 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
 
       const expensesSoFar = (transactions || [])
         .filter(t => {
-          if (!t.created_at) return false;
-          const tDate = getLocalDateWithoutTime(new Date(t.created_at));
-          return tDate >= startDate && tDate <= today;
+          if (!t?.created_at) return false;
+          try {
+            const tDate = getLocalDateWithoutTime(new Date(t.created_at));
+            return tDate >= startDate && tDate <= today;
+          } catch (e) {
+            console.warn("Invalid transaction date:", t.created_at);
+            return false;
+          }
         })
         .filter(t => {
           const amt = parseFloat(t.amount);
           return !isNaN(amt) && amt < 0;
         });
 
-      const totalExpensesSoFar = expensesSoFar.reduce((acc, t) => acc + Math.abs(parseFloat(t.amount)), 0);
+      const totalExpensesSoFar = expensesSoFar.reduce((acc, t) => {
+        const amt = parseFloat(t.amount);
+        return acc + (isNaN(amt) ? 0 : Math.abs(amt));
+      }, 0);
 
       availableToday = allowedSoFar - totalExpensesSoFar;
     }
   }
 
-  const totalExpenses = Math.abs(parseFloat(summary.expenses)) || 0;
-  const totalAvailable = totalAllowed - totalExpenses;
+  // Cálculo del total disponible con validaciones robustas
+  const totalExpenses = Math.abs(parseFloat(summary?.expenses) || 0);
+  const totalAvailable = Math.max(0, totalAllowed - totalExpenses);
+
+  // Validaciones finales para asegurar valores válidos
+  const finalAvailableToday = isNaN(availableToday) ? 0 : availableToday;
+  const finalTotalAvailable = isNaN(totalAvailable) ? 0 : totalAvailable;
+
+  console.log("BalanceCard - Final calculations:", {
+    totalAllowed,
+    days,
+    dailyLimit,
+    totalExpenses,
+    availableToday: finalAvailableToday,
+    totalAvailable: finalTotalAvailable
+  });
 
   return (
     <View
@@ -209,7 +244,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
           <Ionicons
             name="wallet-outline"
             size={30}
-            color={availableToday < 0 ? COLORS.expense : COLORS.income}
+            color={finalAvailableToday < 0 ? COLORS.expense : COLORS.income}
             style={styles.balanceCardStatIcon}
           />
           <Text style={[styles.balanceStatLabel, { fontSize: 16, marginBottom: 4 }]}>
@@ -221,11 +256,11 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
               {
                 fontSize: 20,
                 fontWeight: "600",
-                color: availableToday < 0 ? COLORS.expense : COLORS.income,
+                color: finalAvailableToday < 0 ? COLORS.expense : COLORS.income,
               },
             ]}
           >
-            {availableToday.toFixed(2)}{getCurrencySymbol(currency)}
+            {finalAvailableToday.toFixed(2)}{getCurrencySymbol(currency)}
           </Text>
         </View>
 
@@ -235,7 +270,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
           <Ionicons
             name="calendar-outline"
             size={30}
-            color={totalAvailable < 0 ? COLORS.expense : COLORS.income}
+            color={finalTotalAvailable < 0 ? COLORS.expense : COLORS.income}
             style={styles.balanceCardStatIcon}
           />
           <Text style={[styles.balanceStatLabel, { fontSize: 16, marginBottom: 4 }]}>
@@ -247,11 +282,11 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
               {
                 fontSize: 20,
                 fontWeight: "600",
-                color: totalAvailable < 0 ? COLORS.expense : COLORS.income,
+                color: finalTotalAvailable < 0 ? COLORS.expense : COLORS.income,
               },
             ]}
           >
-            {totalAvailable.toFixed(2)}{getCurrencySymbol(currency)}
+            {finalTotalAvailable.toFixed(2)}{getCurrencySymbol(currency)}
           </Text>
         </View>
       </View>
