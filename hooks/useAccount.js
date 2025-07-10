@@ -57,7 +57,6 @@ export const useAccount = (getToken, userId, userEmail) => {
   // Obtener información de la cuenta del usuario
   const fetchAccount = useCallback(async () => {
     if (!userId) {
-      console.log("No userId provided");
       return;
     }
 

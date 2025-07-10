@@ -12,7 +12,6 @@ export const useUserSettings = (userId) => {
   // Obtener configuración del usuario
   const fetchSettings = useCallback(async () => {
     if (!userId) {
-      console.log("No userId provided");
       return;
     }
 

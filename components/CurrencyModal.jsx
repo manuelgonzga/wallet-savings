@@ -22,16 +22,6 @@ const CurrencyModal = ({ visible, onClose, currentCurrency, onUpdate }) => {
     return name.includes(query) || code.includes(query);
   });
 
-  // Debug: verificar que las monedas se cargan
-  React.useEffect(() => {
-    if (visible) {
-      console.log("CurrencyModal opened");
-      console.log("Total currencies:", VALID_CURRENCIES?.length || 0);
-      console.log("Filtered currencies:", filteredCurrencies.length);
-      console.log("Current currency:", currentCurrency);
-    }
-  }, [visible, filteredCurrencies.length, currentCurrency]);
-
   const handleCurrencySelect = async (currency) => {
     if (currency === currentCurrency) {
       onClose();

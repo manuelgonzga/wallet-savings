@@ -102,7 +102,6 @@ export default function Page() {
   useFocusEffect(
     useCallback(() => {
       if (userId) {
-        console.log("Index - Screen focused, refreshing data...");
         loadData();
         fetchSettings();
         fetchAccount(); // Actualizar info de cuenta cuando la pantalla recibe foco
@@ -111,13 +110,11 @@ export default function Page() {
   );
 
   const onRefresh = async () => {
-    console.log("Index - Manual refresh triggered");
     setRefreshing(true);
     if (userId) {
       await Promise.all([loadData(), fetchSettings()]);
       // Refrescar account solo si es necesario
       await fetchAccount();
-      console.log("Index - Refresh completed");
     }
     setRefreshing(false);
   };
@@ -243,13 +240,6 @@ export default function Page() {
       settings.period_days === 0 &&
       (settings.start_date === "" || !settings.start_date));
 
-  console.log("Index - Username resolution:", {
-    accountUsername: account.username,
-    accountLoading: account.loading,
-    finalUsername: username,
-    userEmail: user?.emailAddresses?.[0]?.emailAddress
-  });
-
   if (isLoading && !refreshing) return <PageLoader />;
 
   if (noSettings) {
@@ -269,6 +259,44 @@ export default function Page() {
         },
       ]
     );
+  };
+
+  // Check if budget period has expired
+  const isBudgetPeriodExpired = () => {
+    if (!settings || !settings.start_date || !settings.period_days) {
+      return false;
+    }
+
+    const startDate = new Date(settings.start_date);
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + parseInt(settings.period_days));
+    
+    const now = new Date();
+    
+    return now > endDate;
+  };
+
+  const budgetExpired = isBudgetPeriodExpired();
+
+  // Handle add transaction with period validation
+  const handleAddTransaction = () => {
+    if (budgetExpired) {
+      Alert.alert(
+        'Budget Period Expired',
+        'Your current budget period has ended. Please set up a new budget period to continue adding transactions.',
+        [
+          { text: 'OK', style: 'default' },
+          {
+            text: 'Settings',
+            style: 'default',
+            onPress: () => router.push('/settings'),
+          },
+        ]
+      );
+      return;
+    }
+    
+    router.push('/create');
   };
 
   return (
@@ -307,7 +335,6 @@ export default function Page() {
         </View>
 
         {/* BUDGET PERIOD INDICATOR */}
-        {console.log("Index - Settings for BudgetPeriodIndicator:", settings)}
         <BudgetPeriodIndicator settings={settings} summary={summary} />
 
         {/* SWIPE BALANCE CARD */}
@@ -317,14 +344,6 @@ export default function Page() {
           transactions={transactions} 
           currency={account.currency}
         />
-
-        {/* Log para debugging */}
-        {console.log("Index - Passing data to SwipeBalance:", {
-          summary,
-          settings,
-          transactionsCount: transactions?.length || 0,
-          currency: account.currency
-        })}
 
         {/* TRANSACTIONS HEADER */}
         <View style={[styles.transactionsHeaderContainer, styles.indexTransactionsHeader]}>
@@ -357,17 +376,22 @@ export default function Page() {
           </View>
 
           <TouchableOpacity
-            style={[styles.emptyStateButton, styles.indexAddTransactionButton]}
-            onPress={() => router.push('/create')}
+            style={[
+              styles.emptyStateButton, 
+              styles.indexAddTransactionButton,
+              budgetExpired && { backgroundColor: '#999', opacity: 0.6 }
+            ]}
+            onPress={handleAddTransaction}
+            disabled={budgetExpired}
           >
             <Ionicons
-              name="add"
+              name={budgetExpired ? "time-outline" : "add"}
               size={18}
               color={COLORS.white}
               style={styles.indexAddIcon}
             />
             <Text style={[styles.addButtonText, styles.indexAddButtonText]}>
-              Add
+              {budgetExpired ? "Expired" : "Add"}
             </Text>
           </TouchableOpacity>
         </View>

@@ -74,10 +74,8 @@ export default function SettingsScreen() {
   const handleGetToken = async () => {
     try {
       const token = await getToken();
-      console.log("Clerk Token:", token);
       Alert.alert("Token copied", "Clerk token logged in console. Use it in Postman.");
     } catch (error) {
-      console.error("Error getting token:", error);
       Alert.alert("Error", "Failed to get token.");
     }
   };

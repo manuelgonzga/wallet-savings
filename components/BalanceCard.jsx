@@ -46,17 +46,6 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
     return () => clearInterval(interval);
   }, []);
 
-  // Log para debugging
-  useEffect(() => {
-    console.log("BalanceCard - Settings updated:", {
-      total_amount: settings?.total_amount,
-      period_days: settings?.period_days,
-      start_date: settings?.start_date
-    });
-    console.log("BalanceCard - Summary:", summary);
-    console.log("BalanceCard - Transactions count:", transactions?.length || 0);
-  }, [settings, summary, transactions]);
-
   useEffect(() => {
     let timeout;
 
@@ -133,7 +122,6 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
             const tDate = getLocalDateWithoutTime(new Date(t.created_at));
             return tDate >= startDate && tDate <= today;
           } catch (e) {
-            console.warn("Invalid transaction date:", t.created_at);
             return false;
           }
         })
@@ -158,15 +146,6 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
   // Validaciones finales para asegurar valores válidos
   const finalAvailableToday = isNaN(availableToday) ? 0 : availableToday;
   const finalTotalAvailable = isNaN(totalAvailable) ? 0 : totalAvailable;
-
-  console.log("BalanceCard - Final calculations:", {
-    totalAllowed,
-    days,
-    dailyLimit,
-    totalExpenses,
-    availableToday: finalAvailableToday,
-    totalAvailable: finalTotalAvailable
-  });
 
   return (
     <View

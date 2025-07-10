@@ -1,88 +1,120 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../constants/colors';
 
 const BudgetPeriodIndicator = ({ settings, summary }) => {
-  // Debug: verificar qué se está recibiendo
-  console.log("BudgetPeriodIndicator - Settings received:", settings);
-  console.log("BudgetPeriodIndicator - Summary received:", summary);
-  
-  // Buscar el campo correcto para el límite de gasto
-  const spending_limit = settings?.spending_limit || settings?.total_amount;
-  console.log("BudgetPeriodIndicator - spending_limit:", spending_limit);
-  console.log("BudgetPeriodIndicator - period_days:", settings?.period_days);
-  console.log("BudgetPeriodIndicator - start_date:", settings?.start_date);
-
-  // Si no hay settings o no hay spending_limit/total_amount, no mostrar nada
-  if (!settings || !spending_limit) {
-    console.log("BudgetPeriodIndicator - No settings or spending_limit, returning null");
+  if (!settings || !summary) {
     return null;
   }
 
-  const { period_days, start_date } = settings;
-
-  // Si no hay period_days válido, no mostrar nada
+  const { period_days, start_date, spending_limit, total_amount } = settings;
+  
   if (!period_days || period_days <= 0) {
-    console.log("BudgetPeriodIndicator - No valid period_days, returning null");
     return null;
   }
-
-  const now = new Date();
-  const startDate = new Date(start_date);
   
-  // Calcular el día actual del período
-  const timeDiff = now - startDate;
-  const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-  const currentDay = Math.max(1, Math.min(daysDiff + 1, period_days));
-  
-  // Días restantes
-  const daysLeft = Math.max(0, period_days - currentDay);
+  // Obtener el día actual del período
+  const getCurrentDay = () => {
+    if (!start_date || !period_days) return 1;
+    
+    const today = new Date();
+    const startDate = new Date(start_date);
+    const timeDiff = today - startDate;
+    const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+    return Math.max(1, Math.min(daysDiff + 1, period_days));
+  };
 
-  // Calcular progreso de la barra (porcentaje del período transcurrido)
-  const progressPercentage = (currentDay / period_days) * 100;
+  // Calcular días restantes
+  const getDaysLeft = () => {
+    if (!period_days) return 0;
+    
+    const currentDay = getCurrentDay();
+    return Math.max(0, period_days - currentDay);
+  };
 
-  // Calcular estado del presupuesto
-  const totalSpent = Math.abs(parseFloat(summary?.expenses || 0));
-  const budgetLimit = parseFloat(spending_limit);
-  const budgetRemaining = budgetLimit - totalSpent;
-  const isPositive = budgetRemaining > 0;
+  // Calcular el progreso del período
+  const getProgress = () => {
+    if (!period_days) return 0;
+    
+    const currentDay = getCurrentDay();
+    return (currentDay / period_days) * 100;
+  };
 
-  // Mensajes motivacionales
+  // Calcular el balance basado en EXACTAMENTE la misma lógica que BalanceCard
+  const getTotalBalance = () => {
+    // Función helper igual que BalanceCard
+    function getLocalDateWithoutTime(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    // Valores con validaciones robustas igual que BalanceCard
+    const totalAllowed = Math.max(0, parseFloat(total_amount) || 0);
+    const days = Math.max(1, parseInt(period_days) || 1);
+    const dailyLimit = totalAllowed / days;
+
+    const today = getLocalDateWithoutTime(new Date());
+    const startDateStr = start_date;
+
+    let availableToday = dailyLimit;
+
+    if (startDateStr) {
+      const startDateParsed = new Date(startDateStr);
+      if (!isNaN(startDateParsed.getTime())) {
+        const startDate = getLocalDateWithoutTime(startDateParsed);
+        const msInDay = 24 * 60 * 60 * 1000;
+        const diffDaysRaw = Math.floor((today - startDate) / msInDay);
+        const diffDays = Math.max(0, Math.min(diffDaysRaw, days - 1));
+
+        // Calcular cuánto se permite gastar hasta el final del día actual (incluyendo hoy)
+        const allowedSoFar = dailyLimit * (diffDays + 1);
+
+        // Usar summary.expenses directamente como hace BalanceCard
+        const totalExpensesSoFar = Math.abs(parseFloat(summary?.expenses) || 0);
+
+        availableToday = allowedSoFar - totalExpensesSoFar;
+      }
+    }
+
+    // Validaciones finales para asegurar valores válidos igual que BalanceCard
+    const finalAvailableToday = isNaN(availableToday) ? 0 : availableToday;
+    
+    return finalAvailableToday;
+  };
+
+  const currentDay = getCurrentDay();
+  const daysLeft = getDaysLeft();
+  const progress = getProgress();
+  const totalBalance = getTotalBalance();
+  const isPositive = totalBalance >= 0;
+
+  // Mensajes motivacionales basados en el balance total
   const getMotivationalMessage = () => {
+    
     if (isPositive) {
       const messages = [
-        "Great job! You're on track! 🎯",
+        "Great job! You're in the green! 🎯",
         "Doing fantastic! Keep it up! 💪",
         "Excellent control! Well done! ✨",
         "You're crushing it! 🔥",
         "Budget master! Stay strong! 💎"
       ];
-      return messages[Math.floor(Math.random() * messages.length)];
+      const selectedMessage = messages[Math.floor(Math.random() * messages.length)];
+      return selectedMessage;
     } else {
       const messages = [
-        "Almost there! You can do it! 💪",
-        "Stay strong! Every step counts! 🌟",
-        "Keep going! You've got this! 🚀",
-        "Don't give up! Progress matters! ⭐",
-        "You're stronger than you think! 💎"
+        "Hey, we all have tough days! 💙",
+        "You're learning! Every step counts! 🌱",
+        "Tomorrow is a fresh start! 🌅",
+        "You've got this! Small wins matter! ⭐",
+        "Progress, not perfection! 🤗"
       ];
-      return messages[Math.floor(Math.random() * messages.length)];
+      const selectedMessage = messages[Math.floor(Math.random() * messages.length)];
+      return selectedMessage;
     }
   };
 
-  console.log("BudgetPeriodIndicator - Calculated values:", {
-    currentDay,
-    period_days,
-    daysLeft,
-    progressPercentage,
-    totalSpent,
-    budgetLimit,
-    budgetRemaining,
-    isPositive
-  });
+  const motivationalMessage = getMotivationalMessage();
 
-  console.log("BudgetPeriodIndicator - SHOWING INDICATOR!");
-  
   return (
     <View style={styles.container}>
       <View style={styles.cardContainer}>
@@ -92,7 +124,7 @@ const BudgetPeriodIndicator = ({ settings, summary }) => {
             Day {currentDay} of {period_days}
           </Text>
           <Text style={styles.remainingText}>
-            {daysLeft} days left
+            {daysLeft === 0 ? 'Last day!' : `${daysLeft} days left`}
           </Text>
         </View>
 
@@ -103,14 +135,14 @@ const BudgetPeriodIndicator = ({ settings, summary }) => {
               style={[
                 styles.progressBarFill,
                 { 
-                  width: `${progressPercentage}%`,
-                  backgroundColor: isPositive ? COLORS.income || '#43A047' : COLORS.expense || '#D32F2F'
+                  width: `${progress}%`,
+                  backgroundColor: isPositive ? '#43A047' : '#D32F2F' // Verde o rojo fijo
                 }
               ]} 
             />
           </View>
           <Text style={styles.progressText}>
-            {Math.round(progressPercentage)}%
+            {Math.round(progress)}%
           </Text>
         </View>
 
@@ -118,9 +150,9 @@ const BudgetPeriodIndicator = ({ settings, summary }) => {
         <View style={styles.messageContainer}>
           <Text style={[
             styles.motivationalMessage,
-            { color: isPositive ? COLORS.income || '#43A047' : COLORS.expense || '#D32F2F' }
+            { color: isPositive ? '#43A047' : '#D32F2F' } // Verde o rojo fijo
           ]}>
-            {getMotivationalMessage()}
+            {motivationalMessage}
           </Text>
         </View>
       </View>
@@ -128,7 +160,7 @@ const BudgetPeriodIndicator = ({ settings, summary }) => {
   );
 };
 
-const styles = {
+const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 40, // Mismo padding que las cards
     paddingVertical: 8,
@@ -141,6 +173,10 @@ const styles = {
     padding: 12,
     borderWidth: 0,
     elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   headerRow: {
     flexDirection: 'row',
@@ -171,12 +207,12 @@ const styles = {
     marginRight: 12,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.border || '#AED581',
+    borderColor: COLORS.border || '#E5E7EB',
   },
   progressBarFill: {
     height: '100%',
     borderRadius: 3,
-    minWidth: 4, // Mínimo ancho para que siempre se vea algo
+    minWidth: 4,
   },
   progressText: {
     fontSize: 12,
@@ -194,6 +230,6 @@ const styles = {
     textAlign: 'center',
     fontStyle: 'italic',
   },
-};
+});
 
 export default BudgetPeriodIndicator;

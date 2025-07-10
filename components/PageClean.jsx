@@ -16,12 +16,6 @@ export default function PageClean({ summary, settings, transactions, username: p
       ? String(user.emailAddresses[0].emailAddress.split('@')[0].split('.')[0].replace(/\d+$/, ''))
       : 'User');
 
-  console.log("PageClean - Username resolution:", {
-    propUsername,
-    finalUsername: username,
-    userEmail: user?.emailAddresses?.[0]?.emailAddress
-  });
-
   return (
     <View style={styles.container}>
       <View style={styles.content}>

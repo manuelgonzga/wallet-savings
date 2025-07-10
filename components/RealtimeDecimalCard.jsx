@@ -23,18 +23,6 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
 
   const progressAnim = useRef(new Animated.Value(0)).current;
 
-  // Log para debugging
-  useEffect(() => {
-    console.log("RealtimeDecimalCard - Settings updated:", {
-      total_amount: settings?.total_amount,
-      period_days: settings?.period_days,
-      start_date: settings?.start_date,
-      totalAmount,
-      periodDays,
-      increment
-    });
-  }, [settings, totalAmount, periodDays, increment]);
-
   // Colores
   const negativeBase = "#D32F2F"; // Rojo oscuro
   const negativeProgress = "#E57373"; // Rojo claro
@@ -154,14 +142,6 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
 
       const totalAccumulatedNet = totalAccumulated - totalExpenses;
 
-      console.log("RealtimeDecimalCard - Calculations:", {
-        totalAccumulated,
-        totalExpenses,
-        totalAccumulatedNet,
-        daysPassed,
-        perDayAmount: totalAmount / periodDays
-      });
-
       setCurrentValue(totalAccumulatedNet);
 
       const interval = setInterval(() => {
@@ -178,7 +158,6 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
                 return sum + Math.abs(amt);
               }
             } catch (e) {
-              console.warn("Error processing transaction in final calculation:", tx, e);
             }
             return sum;
           }, 0);

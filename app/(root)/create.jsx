@@ -19,6 +19,7 @@ import { styles } from "../../assets/styles/create.styles"
 import { COLORS } from '../../constants/colors'
 import { Ionicons } from "@expo/vector-icons"
 import { useAccount } from '../../hooks/useAccount'
+import { useUserSettings } from '../../hooks/useUserSettings'
 import { getCurrencySymbol } from '../../constants/currencies'
 
 const CATEGORIES = [
@@ -52,19 +53,55 @@ const CreateScreen = () => {
     user?.emailAddresses?.[0]?.emailAddress
   )
 
+  // Hook para obtener settings del usuario
+  const { settings, fetchSettings } = useUserSettings(userId)
+
   const [title, setTitle] = useState("")
   const [amount, setAmount] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
-  // Cargar información de la cuenta al montar el componente
+  // Check if budget period has expired
+  const isBudgetPeriodExpired = () => {
+    if (!settings || !settings.start_date || !settings.period_days) {
+      return false;
+    }
+
+    const startDate = new Date(settings.start_date);
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + parseInt(settings.period_days));
+    
+    const now = new Date();
+    
+    return now > endDate;
+  };
+
+  // Cargar información de la cuenta y settings al montar el componente
   useEffect(() => {
     if (userId && !account.loading) {
       fetchAccount();
+      fetchSettings();
     }
   }, [userId]); // Solo depende de userId
 
   const handleCreate = async () => {
+    // Check if budget period has expired first
+    if (isBudgetPeriodExpired()) {
+      Alert.alert(
+        "Budget Period Expired",
+        "Your current budget period has ended. Please set up a new budget period to continue adding transactions.",
+        [
+          { text: "OK", style: "default" },
+          {
+            text: "Settings",
+            style: "default",
+            onPress: () => router.push('/settings'),
+          },
+        ]
+      );
+      return;
+    }
+
     if (!title.trim()) return Alert.alert("Error", "Please enter a transaction title")
 
     const normalizedAmount = amount.replace(",", ".")

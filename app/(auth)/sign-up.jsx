@@ -76,14 +76,10 @@ export default function SignUpScreen() {
 
       setPendingVerification(true);
     } catch (err) {
-      console.log("FULL ERROR:", JSON.stringify(err, null, 2));
-
       const code = 
         err?.errors?.[0]?.code || 
         err?.data?.errors?.[0]?.code || 
         err?.error?.[0]?.code;
-
-      console.log("CODE:", code);
 
       if (code === "form_identifier_exists") {
         setError("That email address is already in use. Please try another.");

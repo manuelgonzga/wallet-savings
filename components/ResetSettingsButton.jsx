@@ -30,11 +30,8 @@ export const ResetSettingsButton = () => {
   };
 
   const handleConfirmedReset = async () => {
-    console.log('Reset CONFIRMED!');
     await deleteSettings();
-    console.log('Settings deleted!');
     await deleteAllTransactions();
-    console.log('All transactions deleted!');
 
     router.replace('/');
   };
