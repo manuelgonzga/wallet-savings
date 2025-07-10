@@ -34,6 +34,7 @@ const CATEGORIES = [
   { id: "house", name: "Housing", icon: "home" },
   { id: "utilities", name: "Utilities", icon: "bulb" },
   { id: "subscriptions", name: "Subscriptions", icon: "repeat" },
+  { id: "work", name: "Work/Business", icon: "briefcase" },
   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
 ]
 
@@ -99,11 +100,11 @@ const CreateScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={styles.keyboardAvoidingView}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <ScrollView contentContainerStyle={styles.scrollViewContent}>
           <View style={styles.container}>
             {/* HEADER */}
             <View style={styles.header}>

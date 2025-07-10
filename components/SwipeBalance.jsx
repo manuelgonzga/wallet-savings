@@ -2,12 +2,12 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Dimensions,
-  StyleSheet,
   Animated,
   PanResponder,
   Easing,
 } from "react-native";
 import { COLORS } from "../constants/colors";
+import { styles } from "../assets/styles/home.styles";
 import CategoryPieCard from "./CategoryPieCard";
 import { BalanceCard } from "./BalanceCard";
 import GraphCard from "./GraphCard";
@@ -130,7 +130,7 @@ export default function SwipeBalance({ summary, settings, transactions }) {
 
   return (
     <View>
-      <View style={styles.container}>
+      <View style={styles.swipeBalanceContainer}>
         {cardOrder
           .slice()
           .reverse()
@@ -156,7 +156,7 @@ export default function SwipeBalance({ summary, settings, transactions }) {
                   {...(!isTransitioning ? panResponder.panHandlers : {})}
                   key={cardIndex}
                   style={[
-                    styles.card,
+                    styles.swipeBalanceCard,
                     {
                       zIndex: 100,
                       opacity: isTransitioning ? 0 : opacityFront,
@@ -176,7 +176,7 @@ export default function SwipeBalance({ summary, settings, transactions }) {
                 <Animated.View
                   key={cardIndex}
                   style={[
-                    styles.card,
+                    styles.swipeBalanceCard,
                     {
                       top: animatedTop,
                       position: "absolute",
@@ -197,18 +197,5 @@ export default function SwipeBalance({ summary, settings, transactions }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    width: screenWidth - 32,
-    height: 250,
-    alignSelf: "center",
-  },
-  card: {
-    position: "absolute",
-    width: "100%",
-    borderRadius: 10,
-  },
-});
 
 

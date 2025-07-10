@@ -9,12 +9,11 @@ import {
   Alert,
   ScrollView,
   Animated,
-  Easing,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTransactions } from '../../hooks/useTransactions';
 import { useUserSettings } from '../../hooks/useUserSettings';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import PageLoader from '../../components/PageLoader';
 import { styles } from '../../assets/styles/home.styles';
@@ -43,6 +42,7 @@ const CATEGORIES = [
   { id: "house", name: "Housing", icon: "home" },
   { id: "utilities", name: "Utilities", icon: "bulb" },
   { id: "subscriptions", name: "Subscriptions", icon: "repeat" },
+  { id: "work", name: "Work/Business", icon: "briefcase" },
   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
 ];
 
@@ -59,25 +59,19 @@ export default function Page() {
 
   const [refreshing, setRefreshing] = useState(false);
 
+  // Advanced filter state (compact version)
   const [filterVisible, setFilterVisible] = useState(false);
+  const [activeFilterTab, setActiveFilterTab] = useState('categories');
   const [filterCategories, setFilterCategories] = useState([]);
-
-  const filterOpacity = useRef(new Animated.Value(0)).current;
-
   const [filterAmount, setFilterAmount] = useState(9999);
+  const [quickFilterActive, setQuickFilterActive] = useState(null);
+  
+  // Animation for filter panel
+  const filterAnimation = useState(new Animated.Value(0))[0];
 
   const maxTransactionAmount = transactions.length
-  ? Math.max(...transactions.map(tx => Math.abs(parseFloat(tx.amount))))
-  : 100
-
-  useEffect(() => {
-    Animated.timing(filterOpacity, {
-      toValue: filterVisible ? 1 : 0,
-      duration: 300,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: true,
-    }).start();
-  }, [filterVisible]);
+    ? Math.max(...transactions.map(tx => Math.abs(parseFloat(tx.amount))))
+    : 100;
 
   useEffect(() => {
     if (userId) {
@@ -107,15 +101,108 @@ export default function Page() {
     setRefreshing(false);
   };
 
+  // Helper functions for filtering
+  const getDateRangeForPreset = (preset) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    switch (preset) {
+      case 'today':
+        return { start: today, end: new Date(today.getTime() + 24 * 60 * 60 * 1000) };
+      case 'week':
+        const weekStart = new Date(today);
+        weekStart.setDate(today.getDate() - today.getDay());
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 7);
+        return { start: weekStart, end: weekEnd };
+      case 'month':
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        return { start: monthStart, end: monthEnd };
+      default:
+        return { start: null, end: null };
+    }
+  };
+
+  const getQuickFilterRange = (type) => {
+    if (!type || transactions.length === 0) return { min: 0, max: Infinity };
+    
+    const amounts = transactions.map(tx => Math.abs(parseFloat(tx.amount)));
+    const maxAmount = Math.max(...amounts);
+    
+    switch (type) {
+      case 'low':
+        return { min: 0, max: maxAmount * 0.33 };
+      case 'medium':
+        return { min: maxAmount * 0.33, max: maxAmount * 0.66 };
+      case 'high':
+        return { min: maxAmount * 0.66, max: Infinity };
+      default:
+        return { min: 0, max: Infinity };
+    }
+  };
+
+  // Advanced filtering logic
   const filteredTransactions = transactions.filter((tx) => {
+    // Amount filter
     const amount = Math.abs(parseFloat(tx.amount));
     const inAmountRange = amount <= filterAmount;
 
+    // Category filter
     const txCategoryId = CATEGORIES.find(cat => cat.name === tx.category)?.id || '';
     const inCategory = filterCategories.length === 0 || filterCategories.includes(txCategoryId);
 
-    return inAmountRange && inCategory;
+    // Quick filter (amount ranges)
+    const quickFilterRange = getQuickFilterRange(quickFilterActive);
+    const inQuickFilter = amount >= quickFilterRange.min && amount <= quickFilterRange.max;
+
+    return inAmountRange && inCategory && inQuickFilter;
   });
+
+  // Check if any filters are active
+  const hasActiveFilters = () => {
+    return filterCategories.length > 0 ||
+           filterAmount < maxTransactionAmount ||
+           quickFilterActive !== null;
+  };
+
+  const resetAllFilters = () => {
+    setFilterCategories([]);
+    setFilterAmount(maxTransactionAmount);
+    setQuickFilterActive(null);
+  };
+
+  // Animation functions for filter panel
+  const toggleFilterPanel = () => {
+    if (filterVisible) {
+      // Close animation
+      Animated.timing(filterAnimation, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: false,
+      }).start(() => {
+        setFilterVisible(false);
+      });
+    } else {
+      // Open animation
+      setFilterVisible(true);
+      Animated.timing(filterAnimation, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: false,
+      }).start();
+    }
+  };
+
+  const closeFilterPanel = () => {
+    Animated.timing(filterAnimation, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: false,
+    }).start(() => {
+      setFilterVisible(false);
+    });
+  };
 
   const username = user?.emailAddresses?.[0]?.emailAddress
     ? String(
@@ -158,42 +245,32 @@ export default function Page() {
     <View style={styles.container}>
       <View style={styles.content}>
         {/* HEADER */}
-        <View
-          style={[
-            styles.header,
-            {
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingVertical: 20,
-            },
-          ]}
-        >
+        <View style={[styles.header, styles.indexHeaderContainer]}>
           {/* LEFT */}
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={styles.indexHeaderLeft}>
             <Image
               source={require('../../assets/images/icon.png')}
-              style={[styles.headerLogo, { width: 40, height: 40, marginRight: 12 }]}
+              style={[styles.headerLogo, styles.indexHeaderLogo]}
               resizeMode="contain"
             />
             <View>
-              <Text style={[styles.welcomeText, { fontSize: 14, color: '#888' }]}>
+              <Text style={[styles.welcomeText, styles.indexWelcomeText]}>
                 Welcome Back 👋
               </Text>
-              <Text style={[styles.usernameText, { fontSize: 18, fontWeight: 'bold' }]}>
+              <Text style={[styles.usernameText, styles.indexUsernameText]}>
                 {username}
               </Text>
             </View>
           </View>
 
           {/* RIGHT */}
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={styles.indexHeaderRight}>
 
-            <View style={{ marginHorizontal: 8 }}>
+            <View style={styles.indexResetButtonContainer}>
               <ResetSettingsButton />
             </View>
 
-            <TouchableOpacity style={{ marginHorizontal: 10 }} onPress={() => router.push('/settings')}>
+            <TouchableOpacity style={styles.indexSettingsButton} onPress={() => router.push('/settings')}>
               <Ionicons name="settings-outline" size={24} color="#333" />
             </TouchableOpacity>
           </View>
@@ -203,214 +280,229 @@ export default function Page() {
         <SwipeBalance summary={summary} settings={settings} transactions={transactions} />
 
         {/* TRANSACTIONS HEADER */}
-        <View
-          style={[
-            styles.transactionsHeaderContainer,
-            {
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: 24,
-              marginBottom: 8,
-            },
-          ]}
-        >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              flex: 1,
-              justifyContent: 'space-between',
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={[styles.transactionsHeaderContainer, styles.indexTransactionsHeader]}>
+          <View style={styles.indexTransactionsHeaderContent}>
+            <View style={styles.indexTransactionsHeaderLeft}>
               <Ionicons
                 name="time-outline"
                 size={20}
                 color="#333"
-                style={{ marginRight: 6 }}
+                style={styles.indexTransactionsIcon}
               />
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  { fontSize: 18, fontWeight: 'bold' },
-                ]}
-              >
-                Recent Transactions
+              <Text style={[styles.sectionTitle, styles.indexTransactionsTitle]}>
+                Recent Transactions {filteredTransactions.length > 0 && hasActiveFilters() && (
+                  <Text style={styles.indexResultsCount}>({filteredTransactions.length})</Text>
+                )}
               </Text>
             </View>
 
             <TouchableOpacity
-              style={[styles.logoutButton, { marginLeft: 12 }]}
-              onPress={() => setFilterVisible(!filterVisible)}
+              style={[styles.logoutButton, styles.indexFilterButton]}
+              onPress={toggleFilterPanel}
             >
               <Ionicons name="filter-outline" size={18} color={COLORS.text} />
+              {hasActiveFilters() && (
+                <View style={styles.indexFilterBadge}>
+                  <Text style={styles.indexFilterBadgeText}>!</Text>
+                </View>
+              )}
             </TouchableOpacity>
           </View>
 
           <TouchableOpacity
-            style={[
-              styles.emptyStateButton,
-              {
-                flexDirection: 'row',
-                alignItems: 'center',
-                borderRadius: 30,
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                backgroundColor: COLORS.primary,
-                marginLeft: 12,
-              },
-            ]}
+            style={[styles.emptyStateButton, styles.indexAddTransactionButton]}
             onPress={() => router.push('/create')}
           >
             <Ionicons
               name="add"
               size={18}
               color={COLORS.white}
-              style={{ marginRight: 4 }}
+              style={styles.indexAddIcon}
             />
-            <Text
-              style={[
-                styles.addButtonText,
-                { color: COLORS.white, fontWeight: 'bold' },
-              ]}
-            >
+            <Text style={[styles.addButtonText, styles.indexAddButtonText]}>
               Add
             </Text>
           </TouchableOpacity>
         </View>
 
-        {/* FILTRO*/}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            top: 30,
-            left: 16,
-            right: 16,
-            backgroundColor: COLORS.white,
-            borderRadius: 16,
-            padding: 20,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.2,
-            shadowRadius: 10,
-            elevation: 10,
-            zIndex: 9999,
-            opacity: filterOpacity,
-            pointerEvents: filterVisible ? 'auto' : 'none',
-          }}
-        >
-          {/* Botón cerrar */}
-          <TouchableOpacity
-            onPress={() => setFilterVisible(false)}
-            style={{
-              position: 'absolute',
-              top: 14,
-              right: 14,
-              width: 24,
-              height: 24,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            accessibilityLabel="Close filter"
-            accessibilityHint="Closes the filter panel"
+        {/* COMPACT ADVANCED FILTER PANEL */}
+        {filterVisible && (
+          <Animated.View 
+            style={[
+              styles.indexFilterPanel,
+              {
+                maxHeight: filterAnimation.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, 400],
+                }),
+                opacity: filterAnimation,
+                transform: [{
+                  translateY: filterAnimation.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-20, 0],
+                  }),
+                }],
+              }
+            ]}
           >
-            <Ionicons name="close" size={24} color="#888" />
-          </TouchableOpacity>
+            {/* Header */}
+            <View style={styles.indexFilterHeader}>
+              <Text style={styles.indexFilterTitle}>Filters</Text>
+              <TouchableOpacity
+                onPress={closeFilterPanel}
+                style={styles.indexFilterCloseButton}
+              >
+                <Ionicons name="close" size={20} color="#888" />
+              </TouchableOpacity>
+            </View>
 
-          {/* Categorías */}
-          <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginTop: 12 }]}>
-            Filter by Maximum Amount:
-          </Text>
-          <Slider
-            minimumValue={0}
-            maximumValue={maxTransactionAmount} 
-            step={1}
-            value={filterAmount}
-            onValueChange={setFilterAmount}
-            minimumTrackTintColor={COLORS.primary}
-            maximumTrackTintColor="#ddd"
-            style={{ width: '100%', height: 40, marginBottom: 12 }}
-          />
-          <Text style={{ textAlign: 'right', marginBottom: 16, fontWeight: '600', color: COLORS.primary }}>
-            {filterAmount}€
-          </Text>
-          <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginBottom: 10, marginTop: -30}]}>
-            Filter by Categories:
-          </Text>
-          <ScrollView
-            style={{ maxHeight: 120 }}
-            contentContainerStyle={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 0,
-              justifyContent: 'flex-start',
-            }}
-            showsVerticalScrollIndicator={false}
-          >
-            {CATEGORIES.map(({ id, name, icon }) => {
-              const selected = filterCategories.includes(id);
-              return (
+            {/* Compact Tabs */}
+            <View style={styles.indexFilterCompactTabs}>
+              {[
+                { key: 'categories', icon: 'grid-outline' },
+                { key: 'amount', icon: 'cash-outline' }
+              ].map(tab => (
                 <TouchableOpacity
-                  key={id}
-                  onPress={() => {
-                    if (selected) {
-                      setFilterCategories(filterCategories.filter((c) => c !== id));
-                    } else {
-                      setFilterCategories([...filterCategories, id]);
-                    }
-                  }}
+                  key={tab.key}
                   style={[
-                    {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingVertical: 8,
-                      paddingHorizontal: 14,
-                      borderRadius: 30,
-                      marginBottom: 10,
-                      marginRight: 10,
-                      borderWidth: 1.2,
-                      borderColor: selected ? COLORS.primary : '#ccc',
-                      backgroundColor: selected ? COLORS.primary : '#fff',
-                      shadowColor: selected ? COLORS.primary : '#000',
-                      shadowOffset: { width: 0, height: selected ? 4 : 1 },
-                      shadowOpacity: selected ? 0.25 : 0.1,
-                      shadowRadius: selected ? 6 : 2,
-                      elevation: selected ? 6 : 2,
-                    }
+                    styles.indexFilterCompactTab,
+                    activeFilterTab === tab.key && styles.indexFilterCompactTabActive
                   ]}
+                  onPress={() => setActiveFilterTab(tab.key)}
                 >
-                  <Ionicons
-                    name={icon}
-                    size={20}
-                    color={selected ? COLORS.white : COLORS.text}
-                    style={{ marginRight: 10 }}
+                  <Ionicons 
+                    name={tab.icon} 
+                    size={16} 
+                    color={activeFilterTab === tab.key ? COLORS.white : COLORS.text} 
                   />
-                  <Text style={{ color: selected ? COLORS.white : COLORS.text, fontWeight: selected ? '700' : '500' }}>
-                    {name}
-                  </Text>
                 </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+              ))}
+            </View>
 
-          {/* Botón Reset */}
-          <TouchableOpacity
-            onPress={() => setFilterCategories([])}
-            style={{
-              marginTop: 18,
-              paddingVertical: 10,
-              borderRadius: 20,
-              alignItems: 'center',
-              borderWidth: 1,
-              borderColor: COLORS.primary,
-            }}
-          >
-            <Text style={{ color: COLORS.primary, fontWeight: '600', fontSize: 16 }}>
-              Reset Filters
-            </Text>
-          </TouchableOpacity>
-        </Animated.View>
+            {/* Scrollable Content */}
+            <ScrollView 
+              style={styles.indexFilterContent}
+              showsVerticalScrollIndicator={false}
+            >
+              <View style={styles.indexFilterTabContent}>
+                {/* Categories Tab */}
+                {activeFilterTab === 'categories' && (
+                  <View>
+                    <View style={styles.indexFilterCompactActions}>
+                      <TouchableOpacity
+                        style={styles.indexFilterCompactActionButton}
+                        onPress={() => setFilterCategories(CATEGORIES.map(cat => cat.id))}
+                      >
+                        <Text style={styles.indexFilterCompactActionText}>All</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.indexFilterCompactActionButton}
+                        onPress={() => setFilterCategories([])}
+                      >
+                        <Text style={styles.indexFilterCompactActionText}>None</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <View style={styles.indexFilterCompactCategoriesGrid}>
+                      {CATEGORIES.map(({ id, name, icon }) => {
+                        const selected = filterCategories.includes(id);
+                        return (
+                          <TouchableOpacity
+                            key={id}
+                            onPress={() => {
+                              if (selected) {
+                                setFilterCategories(filterCategories.filter((c) => c !== id));
+                              } else {
+                                setFilterCategories([...filterCategories, id]);
+                              }
+                            }}
+                            style={[
+                              styles.indexFilterCompactCategoryCard,
+                              selected && styles.indexFilterCompactCategoryCardSelected
+                            ]}
+                          >
+                            <Ionicons
+                              name={icon}
+                              size={24}
+                              color={selected ? COLORS.white : COLORS.text}
+                            />
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )}
+
+                {/* Amount Tab */}
+                {activeFilterTab === 'amount' && (
+                  <View>
+                    <Text style={styles.indexFilterCompactSectionTitle}>Max Amount</Text>
+                    <Slider
+                      minimumValue={0}
+                      maximumValue={maxTransactionAmount}
+                      step={1}
+                      value={filterAmount}
+                      onValueChange={setFilterAmount}
+                      minimumTrackTintColor={COLORS.primary}
+                      maximumTrackTintColor="#ddd"
+                      style={styles.indexFilterCompactSlider}
+                    />
+                    <Text style={styles.indexFilterCompactAmountDisplay}>
+                      €{filterAmount.toFixed(0)}
+                    </Text>
+                    
+                    <Text style={styles.indexFilterCompactSectionTitle}>Quick Filters</Text>
+                    <View style={styles.indexFilterCompactQuickButtons}>
+                      {[
+                        { key: 'low', label: 'Low', range: '0-33%' },
+                        { key: 'medium', label: 'Mid', range: '33-66%' },
+                        { key: 'high', label: 'High', range: '66-100%' }
+                      ].map(filter => (
+                        <TouchableOpacity
+                          key={filter.key}
+                          style={[
+                            styles.indexFilterCompactQuickButton,
+                            quickFilterActive === filter.key && styles.indexFilterCompactQuickButtonActive
+                          ]}
+                          onPress={() => setQuickFilterActive(quickFilterActive === filter.key ? null : filter.key)}
+                        >
+                          <Text style={[
+                            styles.indexFilterCompactQuickButtonText,
+                            quickFilterActive === filter.key && styles.indexFilterCompactQuickButtonTextActive
+                          ]}>
+                            {filter.label}
+                          </Text>
+                          <Text style={[
+                            styles.indexFilterCompactQuickButtonRange,
+                            quickFilterActive === filter.key && styles.indexFilterCompactQuickButtonRangeActive
+                          ]}>
+                            {filter.range}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                )}
+              </View>
+            </ScrollView>
+
+            {/* Compact Footer */}
+            <View style={styles.indexFilterCompactFooter}>
+              <TouchableOpacity
+                onPress={resetAllFilters}
+                style={styles.indexFilterCompactResetButton}
+              >
+                <Ionicons name="refresh-outline" size={14} color={COLORS.primary} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={closeFilterPanel}
+                style={styles.indexFilterCompactApplyButton}
+              >
+                <Text style={styles.indexFilterCompactApplyButtonText}>Apply</Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        )}
       </View>
 
       <SwipeListView
@@ -422,24 +514,10 @@ export default function Page() {
         renderHiddenItem={({ item }) => (
           <LinearGradient
             colors={['#56ab2f', '#a8e063']}
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingHorizontal: 20,
-              borderRadius: 12,
-              marginVertical: 4,
-            }}
+            style={styles.indexSwipeHiddenItem}
           >
             <TouchableOpacity
-              style={{
-                backgroundColor: '#ffffff30',
-                padding: 12,
-                borderRadius: 50,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={styles.indexSwipeActionButton}
               onPress={() =>
                 router.push({
                   pathname: '/edit',
@@ -456,13 +534,7 @@ export default function Page() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={{
-                backgroundColor: '#ffffff30',
-                padding: 12,
-                borderRadius: 50,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={styles.indexSwipeActionButton}
               onPress={() => handleDeleteTransaction(item.id)}
             >
               <Ionicons name="trash-outline" size={24} color="#FFF" />

@@ -1,4 +1,16 @@
-import { View, Text, Alert, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { 
+  View, 
+  Text, 
+  Alert, 
+  TouchableOpacity, 
+  TextInput, 
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Platform
+} from 'react-native';
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useUser } from "@clerk/clerk-expo";
 import { useState, useEffect } from 'react';
@@ -22,6 +34,7 @@ const CATEGORIES = [
   { id: "house", name: "Housing", icon: "home" },
   { id: "utilities", name: "Utilities", icon: "bulb" },
   { id: "subscriptions", name: "Subscriptions", icon: "repeat" },
+  { id: "work", name: "Work/Business", icon: "briefcase" },
   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
 ];
 
@@ -102,7 +115,13 @@ const EditScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoidingView}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <ScrollView contentContainerStyle={styles.scrollViewContent}>
+          <View style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -187,7 +206,10 @@ const EditScreen = () => {
           <ActivityIndicator size="large" color={COLORS.primary} />
         </View>
       )}
-    </View>
+          </View>
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 };
 

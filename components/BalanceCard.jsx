@@ -14,7 +14,7 @@ const NoSettingsFound = () => {
         name="alert-circle-outline"
         size={64}
         color={COLORS.textLight}
-        style={{ marginBottom: 16 }}
+        style={styles.noSettingsFoundIcon}
       />
       <Text style={[styles.emptyStateTitle, { fontSize: 20, fontWeight: "bold", marginBottom: 8 }]}>
         No Spending Limit
@@ -23,18 +23,11 @@ const NoSettingsFound = () => {
         You haven't set a spending limit yet. Create a budget and start tracking your daily balance.
       </Text>
       <TouchableOpacity
-        style={[styles.emptyStateButton, {
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: 20,
-          paddingVertical: 12,
-          borderRadius: 30,
-          backgroundColor: COLORS.primary
-        }]}
+        style={styles.noSettingsFoundButton}
         onPress={() => router.push("/start")}
       >
-        <Ionicons name="settings-outline" size={20} color={COLORS.white} style={{ marginRight: 8 }} />
-        <Text style={{ color: COLORS.white, fontWeight: "bold" }}>Set Spending Limit</Text>
+        <Ionicons name="settings-outline" size={20} color={COLORS.white} style={styles.noSettingsFoundButtonIcon} />
+        <Text style={styles.noSettingsFoundButtonText}>Set Spending Limit</Text>
       </TouchableOpacity>
     </View>
   );
@@ -149,13 +142,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
       {/* ? icono de ayuda */}
       <TouchableOpacity
         onPress={toggleTooltip}
-        style={{
-          position: "absolute",
-          top: 16,
-          right: 16,
-          zIndex: 10,
-          padding: 4,
-        }}
+        style={styles.balanceCardHelpIcon}
       >
         <Ionicons name="help-circle-outline" size={20} color={COLORS.textLight} />
       </TouchableOpacity>
@@ -164,67 +151,40 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
       {showTooltip && (
         <>
           <Pressable
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 5,
-            }}
+            style={styles.balanceCardTooltipOverlay}
             onPress={hideTooltip}
           />
           <TouchableOpacity
             activeOpacity={1}
             onPress={hideTooltip}
-            style={{ position: "absolute", top: 38, right: 10, zIndex: 6 }}
+            style={styles.balanceCardTooltipContainer}
           >
             <Animated.View
-              style={{
-                backgroundColor: COLORS.primary,
-                padding: 14,
-                borderRadius: 12,
-                maxWidth: 280,
-                opacity: tooltipOpacity,
-                transform: [
-                  {
-                    translateY: tooltipOpacity.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0, 10], // efecto bajada suave
-                    }),
-                  },
-                ],
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.3,
-                shadowRadius: 4,
-                elevation: 5,
-              }}
+              style={[
+                styles.balanceCardTooltip,
+                {
+                  opacity: tooltipOpacity,
+                  transform: [
+                    {
+                      translateY: tooltipOpacity.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0, 10], // efecto bajada suave
+                      }),
+                    },
+                  ],
+                },
+              ]}
             >
-              <Text style={{ color: COLORS.white, fontSize: 13, lineHeight: 18 }}>
-                📅 <Text style={{ fontWeight: "bold" }}>Total Balance:</Text> This is the amount you should aim to spend today. If you spend less, the leftover will roll over to tomorrow — smart savings!
+              <Text style={styles.balanceCardTooltipText}>
+                📅 <Text style={styles.balanceCardTooltipBold}>Total Balance:</Text> This is the amount you should aim to spend today. If you spend less, the leftover will roll over to tomorrow — smart savings!
                 {"\n\n"}
-                📊 <Text style={{ fontWeight: "bold" }}>Total Available:</Text> Shows how much of your full budget is still safe to use until the end of your period.
+                📊 <Text style={styles.balanceCardTooltipBold}>Total Available:</Text> Shows how much of your full budget is still safe to use until the end of your period.
                 {"\n\n"}
-                💡 <Text style={{ fontStyle: "italic" }}>
+                💡 <Text style={styles.balanceCardTooltipItalic}>
                   Tip: Swipe the card to explore more insights about your money and spending habits.
                 </Text>
               </Text>
-              <View
-                style={{
-                  position: "absolute",
-                  top: -8,
-                  right: 12,
-                  width: 0,
-                  height: 0,
-                  borderLeftWidth: 8,
-                  borderRightWidth: 8,
-                  borderBottomWidth: 8,
-                  borderLeftColor: "transparent",
-                  borderRightColor: "transparent",
-                  borderBottomColor: COLORS.primary,
-                }}
-              />
+              <View style={styles.balanceCardTooltipArrow} />
             </Animated.View>
           </TouchableOpacity>
         </>
@@ -243,19 +203,13 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
         <Text style={styles.smallText}> in {days} {days === 1 ? "day" : "days"}</Text>
       </Text>
 
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 25,
-        }}
-      >
-        <View style={{ flex: 1, alignItems: "center" }}>
+      <View style={styles.balanceCardStatsContainer}>
+        <View style={styles.balanceCardStatColumn}>
           <Ionicons
             name="wallet-outline"
             size={30}
             color={availableToday < 0 ? COLORS.expense : COLORS.income}
-            style={{ marginBottom: 4 }}
+            style={styles.balanceCardStatIcon}
           />
           <Text style={[styles.balanceStatLabel, { fontSize: 16, marginBottom: 4 }]}>
             Total Balance
@@ -274,20 +228,14 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
           </Text>
         </View>
 
-        <View
-          style={{
-            width: 1,
-            backgroundColor: COLORS.border,
-            marginHorizontal: 16,
-          }}
-        />
+        <View style={styles.balanceCardStatDivider} />
 
-        <View style={{ flex: 1, alignItems: "center" }}>
+        <View style={styles.balanceCardStatColumn}>
           <Ionicons
             name="calendar-outline"
             size={30}
             color={totalAvailable < 0 ? COLORS.expense : COLORS.income}
-            style={{ marginBottom: 4 }}
+            style={styles.balanceCardStatIcon}
           />
           <Text style={[styles.balanceStatLabel, { fontSize: 16, marginBottom: 4 }]}>
             Total Available

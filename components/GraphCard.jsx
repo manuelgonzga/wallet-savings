@@ -149,8 +149,14 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
 
   const darkGreen = "#15803D";
 
+  // Verificar si hay transacciones con gastos (valores negativos)
+  const hasExpenseTransactions = transactions.some(tx => {
+    const amt = parseFloat(tx.amount);
+    return !isNaN(amt) && amt < 0;
+  });
+
   // Verificar que tenemos datos válidos antes de renderizar el gráfico
-  if (data.length === 0 || labels.length === 0 || 
+  if (!hasExpenseTransactions || data.length === 0 || labels.length === 0 || 
       data.some(val => !isFinite(val) || isNaN(val)) ||
       finalThresholdLine.some(val => !isFinite(val) || isNaN(val))) {
     return (
@@ -174,10 +180,10 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
           style={{ marginBottom: 16 }}
         />
         <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginBottom: 8, color: "#15803D" }]}>
-          No Graph Data
+          Ready for Your First Expense
         </Text>
         <Text style={[styles.emptyStateText, { textAlign: "center" }]}>
-          Not enough transaction data to display the spending graph.
+          Start tracking your spending to see your daily expense trends here!
         </Text>
       </View>
     );

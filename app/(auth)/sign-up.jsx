@@ -135,28 +135,42 @@ export default function SignUpScreen() {
   if (pendingVerification) {
     return (
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+        style={styles.keyboardScrollContainer}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 50 : 20}
+        enabled={true}
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <ScrollView
             contentContainerStyle={styles.verificationContainer}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
+            bounces={false}
+            overScrollMode="never"
+            keyboardDismissMode="interactive"
           >
-            {/* Flecha atrás */}
+            {/* Flecha atrás mejorada */}
             <TouchableOpacity
+              style={styles.verificationBackButton}
               onPress={() => {
                 setPendingVerification(false);
                 setError("");
                 setCode("");
               }}
             >
-              <Ionicons name="arrow-back" size={28} color={COLORS.text} />
+              <Ionicons name="arrow-back" size={24} color={COLORS.text} />
             </TouchableOpacity>
 
             <Text style={styles.verificationTitle}>Verify your email</Text>
+            
+            <Text style={styles.verificationSubtitle}>
+              We've sent a 6-digit verification code to your email address. Please enter it below to continue.
+            </Text>
+
+            {/* Mostrar email */}
+            <Text style={styles.verificationEmailText}>
+              {emailAddress}
+            </Text>
 
             {error ? (
               <View style={styles.errorBox}>
@@ -168,27 +182,40 @@ export default function SignUpScreen() {
               </View>
             ) : null}
 
-            <TextInput
-              style={[styles.verificationInput, error && styles.errorInput]}
-              value={code}
-              placeholder="Enter your verification code"
-              placeholderTextColor="#AAAAAA"
-              onChangeText={(code) => setCode(code)}
-              keyboardType="number-pad"    // aquí el teclado numérico
-              maxLength={6}              
-              returnKeyType="done"
-            />
+            <View style={styles.verificationCodeContainer}>
+              <Text style={styles.verificationCodeLabel}>Verification Code</Text>
+              <TextInput
+                style={[styles.verificationInput, error && styles.errorInput]}
+                value={code}
+                placeholder="000000"
+                placeholderTextColor="#CCCCCC"
+                onChangeText={(code) => setCode(code)}
+                keyboardType="number-pad"
+                maxLength={6}              
+                returnKeyType="done"
+                autoFocus={false}
+                blurOnSubmit={true}
+                enablesReturnKeyAutomatically={true}
+                keyboardAppearance="light"
+                autoCorrect={false}
+                autoComplete="sms-otp"
+                textContentType="oneTimeCode"
+              />
+              <Text style={styles.verificationHelpText}>
+                Enter the 6-digit code sent to your email
+              </Text>
+            </View>
 
             <TouchableOpacity onPress={onVerifyPress} style={styles.button}>
               <Text style={styles.buttonText}>Verify</Text>
             </TouchableOpacity>
 
             {canResend ? (
-              <TouchableOpacity onPress={resendCode} style={{ marginTop: 20 }}>
-                <Text style={{ color: COLORS.primary }}>Resend code</Text>
+              <TouchableOpacity onPress={resendCode} style={styles.resendCodeButton}>
+                <Text style={styles.resendCodeText}>Resend code</Text>
               </TouchableOpacity>
             ) : (
-              <Text style={{ marginTop: 20, color: COLORS.textLight }}>
+              <Text style={styles.timerText}>
                 You can resend code in {timer}s
               </Text>
             )}
@@ -200,8 +227,8 @@ export default function SignUpScreen() {
 
   return (
     <KeyboardAwareScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ flexGrow: 1 }}
+      style={styles.keyboardScrollContainer}
+      contentContainerStyle={styles.keyboardScrollContent}
       enableOnAndroid={true}
       enableAutomaticScroll={true}
       extraScrollHeight={100}

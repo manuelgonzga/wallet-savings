@@ -115,9 +115,9 @@ export default function ForgotPasswordScreen() {
   };
 
   const resendButton = (
-    <Animated.View style={{ opacity: fadeAnim }}>
+    <Animated.View style={[styles.animatedResendContainer, { opacity: fadeAnim }]}>
       <TouchableOpacity onPress={onResendCode}>
-        <Text style={{ color: COLORS.primary, fontWeight: "700", fontSize: 16 }}>
+        <Text style={styles.resendCodeText}>
           Resend code
         </Text>
       </TouchableOpacity>
@@ -126,20 +126,36 @@ export default function ForgotPasswordScreen() {
 
   return (
     <KeyboardAwareScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ flexGrow: 1 }}
+      style={styles.keyboardScrollContainer}
+      contentContainerStyle={styles.keyboardScrollContent}
       enableOnAndroid
       enableAutomaticScroll
       extraScrollHeight={100}
     >
-      <View style={styles.container}>
+      <View style={styles.forgotPasswordContainer}>
         {!pendingReset ? (
           <>
-            <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 20 }}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
               <Ionicons name="arrow-back" size={28} color={COLORS.textDark} />
             </TouchableOpacity>
 
-            <Text style={styles.title}>Forgot Password</Text>
+            {/* Step Indicator */}
+            <View style={styles.stepIndicator}>
+              <View style={[styles.stepDot, styles.stepDotActive]} />
+              <View style={styles.stepLine} />
+              <View style={styles.stepDot} />
+            </View>
+
+            {/* Icon Container */}
+            <View style={styles.forgotPasswordIconContainer}>
+              <Ionicons name="mail-outline" size={32} color={COLORS.primary} />
+            </View>
+
+            <Text style={styles.forgotPasswordTitle}>Forgot Password?</Text>
+            
+            <Text style={styles.forgotPasswordSubtitle}>
+              No worries! Enter your email address and we'll send you a verification code to reset your password.
+            </Text>
 
             {error ? (
               <View style={styles.errorBox}>
@@ -148,16 +164,18 @@ export default function ForgotPasswordScreen() {
               </View>
             ) : null}
 
-            {success ? <Text style={{ color: COLORS.income, marginBottom: 15 }}>{success}</Text> : null}
+            {success ? <Text style={styles.successText}>{success}</Text> : null}
 
             <TextInput
-              style={styles.input}
+              style={styles.forgotPasswordEmailInput}
               value={emailAddress}
               autoCapitalize="none"
-              placeholder="Enter your email"
+              placeholder="Enter your email address"
               placeholderTextColor="#AAAAAA"
               keyboardType="email-address"
               onChangeText={setEmailAddress}
+              autoComplete="email"
+              textContentType="emailAddress"
             />
 
             <TouchableOpacity style={styles.button} onPress={sendResetCode}>
@@ -175,12 +193,33 @@ export default function ForgotPasswordScreen() {
                 setNewPassword("");
                 setConfirmPassword("");
               }}
-              style={{ marginBottom: 20 }}
+              style={styles.resetBackButton}
             >
               <Ionicons name="arrow-back" size={28} color={COLORS.textDark} />
             </TouchableOpacity>
 
-            <Text style={styles.title}>Reset Password</Text>
+            {/* Step Indicator */}
+            <View style={styles.stepIndicator}>
+              <View style={[styles.stepDot, styles.stepDotActive]} />
+              <View style={[styles.stepLine, styles.stepLineActive]} />
+              <View style={[styles.stepDot, styles.stepDotActive]} />
+            </View>
+
+            {/* Icon Container */}
+            <View style={styles.resetPasswordIconContainer}>
+              <Ionicons name="lock-closed-outline" size={32} color={COLORS.income} />
+            </View>
+
+            <Text style={styles.resetPasswordTitle}>Reset Password</Text>
+            
+            <Text style={styles.resetPasswordSubtitle}>
+              Enter the verification code we sent to your email and create a new secure password.
+            </Text>
+
+            {/* Show email */}
+            <Text style={styles.verificationEmailText}>
+              {emailAddress}
+            </Text>
 
             {error ? (
               <View style={styles.errorBox}>
@@ -189,15 +228,18 @@ export default function ForgotPasswordScreen() {
               </View>
             ) : null}
 
-            {success ? <Text style={{ color: COLORS.income, marginBottom: 15 }}>{success}</Text> : null}
+            {success ? <Text style={styles.successText}>{success}</Text> : null}
 
             <TextInput
-              style={styles.input}
+              style={styles.forgotPasswordCodeInput}
               value={code}
-              placeholder="Enter verification code"
+              placeholder="000000"
               placeholderTextColor="#AAAAAA"
               onChangeText={setCode}
               keyboardType="number-pad"
+              maxLength={6}
+              autoComplete="sms-otp"
+              textContentType="oneTimeCode"
             />
 
             <TextInput
@@ -207,6 +249,8 @@ export default function ForgotPasswordScreen() {
               placeholderTextColor="#AAAAAA"
               secureTextEntry
               onChangeText={setNewPassword}
+              autoComplete="new-password"
+              textContentType="newPassword"
             />
 
             <TextInput
@@ -216,6 +260,8 @@ export default function ForgotPasswordScreen() {
               placeholderTextColor="#AAAAAA"
               secureTextEntry
               onChangeText={setConfirmPassword}
+              autoComplete="new-password"
+              textContentType="newPassword"
             />
 
             <TouchableOpacity style={styles.button} onPress={onResetPassword}>
@@ -223,15 +269,15 @@ export default function ForgotPasswordScreen() {
             </TouchableOpacity>
 
             {canResend ? (
-              <Animated.View style={{ opacity: fadeAnim }}>
+              <Animated.View style={[styles.animatedResendContainer, { opacity: fadeAnim }]}>
                 <TouchableOpacity onPress={onResendCode}>
-                  <Text style={{ color: COLORS.primary, fontWeight: "700", fontSize: 16 }}>
+                  <Text style={styles.resendCodeText}>
                     Resend code
                   </Text>
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <Text style={{ textAlign: "center", color: COLORS.textLight, fontStyle: "italic" }}>
+              <Text style={styles.resendTimerText}>
                 You can resend the code in {timer}s
               </Text>
             )}

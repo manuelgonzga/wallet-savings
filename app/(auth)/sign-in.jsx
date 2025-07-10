@@ -65,8 +65,8 @@ export default function SignInScreen() {
 
   return (
     <KeyboardAwareScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ flexGrow: 1 }}
+      style={styles.keyboardScrollContainer}
+      contentContainerStyle={styles.keyboardScrollContent}
       enableOnAndroid
       enableAutomaticScroll
       extraScrollHeight={100}

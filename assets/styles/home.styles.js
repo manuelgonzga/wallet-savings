@@ -1,6 +1,8 @@
 // styles/home.styles.js
-import { StyleSheet } from "react-native";
+import { StyleSheet, Dimensions } from "react-native";
 import { COLORS } from "../../constants/colors";
+
+const screenWidth = Dimensions.get("window").width;
 
 export const styles = StyleSheet.create({
   container: {
@@ -302,5 +304,1036 @@ export const styles = StyleSheet.create({
   },
   transactionsListContent: {
     paddingBottom: 20,
+  },
+  
+  // SwipeBalance Component Styles
+  swipeBalanceContainer: {
+    width: screenWidth - 32,
+    height: 250,
+    alignSelf: "center",
+  },
+  swipeBalanceCard: {
+    position: "absolute",
+    width: "100%",
+    borderRadius: 10,
+  },
+  
+  // SafeScreen Component Styles
+  safeScreenContainer: {
+    paddingTop: 0, // Se establecerá dinámicamente con insets.top
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  
+  // BalanceCard Component Styles
+  balanceCardHelpIcon: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    zIndex: 10,
+    padding: 4,
+  },
+  balanceCardTooltipOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 5,
+  },
+  balanceCardTooltipContainer: {
+    position: "absolute",
+    top: 38,
+    right: 10,
+    zIndex: 6,
+  },
+  balanceCardTooltip: {
+    backgroundColor: COLORS.primary,
+    padding: 14,
+    borderRadius: 12,
+    maxWidth: 280,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  balanceCardTooltipArrow: {
+    position: "absolute",
+    top: -8,
+    right: 12,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderBottomWidth: 8,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderBottomColor: COLORS.primary,
+  },
+  balanceCardTooltipText: {
+    color: COLORS.white,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  balanceCardTooltipBold: {
+    fontWeight: "bold",
+  },
+  balanceCardTooltipItalic: {
+    fontStyle: "italic",
+  },
+  balanceCardStatsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 25,
+  },
+  balanceCardStatColumn: {
+    flex: 1,
+    alignItems: "center",
+  },
+  balanceCardStatIcon: {
+    marginBottom: 4,
+  },
+  balanceCardStatDivider: {
+    width: 1,
+    backgroundColor: COLORS.border,
+    marginHorizontal: 16,
+  },
+  noSettingsFoundIcon: {
+    marginBottom: 16,
+  },
+  noSettingsFoundButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 30,
+    backgroundColor: COLORS.primary,
+  },
+  noSettingsFoundButtonIcon: {
+    marginRight: 8,
+  },
+  noSettingsFoundButtonText: {
+    color: COLORS.white,
+    fontWeight: "bold",
+  },
+  
+  // GraphCard Component Styles
+  graphCardEmptyIcon: {
+    marginBottom: 16,
+  },
+  graphCardHelpIcon: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    zIndex: 10,
+    padding: 4,
+  },
+  graphCardTooltipOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 5,
+  },
+  graphCardTooltipContainer: {
+    position: "absolute",
+    top: 38,
+    right: 10,
+    zIndex: 6,
+  },
+  graphCardTooltip: {
+    backgroundColor: COLORS.primary,
+    padding: 14,
+    borderRadius: 12,
+    maxWidth: 280,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  graphCardTooltipArrow: {
+    position: "absolute",
+    top: -8,
+    right: 12,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderBottomWidth: 8,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderBottomColor: COLORS.primary,
+  },
+  graphCardTooltipText: {
+    color: COLORS.white,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  graphCardTooltipBold: {
+    fontWeight: "bold",
+  },
+  graphCardTooltipItalic: {
+    fontStyle: "italic",
+  },
+  graphCardContainer: {
+    marginLeft: -15,
+    marginRight: -15,
+  },
+  
+  // CategoryPieCard & RealtimeDecimalCard Shared Styles
+  cardEmptyIcon: {
+    marginBottom: 16,
+  },
+  cardHelpIcon: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    zIndex: 10,
+    padding: 4,
+  },
+  cardTooltipOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 5,
+  },
+  cardTooltipContainer: {
+    position: "absolute",
+    top: 38,
+    right: 10,
+    zIndex: 6,
+  },
+  cardTooltip: {
+    backgroundColor: COLORS.primary,
+    padding: 14,
+    borderRadius: 12,
+    maxWidth: 280,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  cardTooltipArrow: {
+    position: "absolute",
+    top: -8,
+    right: 12,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderBottomWidth: 8,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderBottomColor: COLORS.primary,
+  },
+  cardTooltipText: {
+    color: COLORS.white,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  cardTooltipBold: {
+    fontWeight: "bold",
+  },
+  cardTooltipItalic: {
+    fontStyle: "italic",
+  },
+  
+  // CategoryPieCard Specific Styles
+  categoryPieContainer: {
+    marginLeft: -15,
+    marginRight: -15,
+  },
+  categoryLegendContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
+    paddingHorizontal: 15,
+  },
+  
+  // RealtimeDecimalCard Specific Styles
+  realtimeCardContent: {
+    flex: 1,
+    marginLeft: 10,
+    marginTop: -10,
+  },
+  realtimeNumberContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
+  
+  // === INDEX PAGE SPECIFIC STYLES ===
+  // Header styles for index page
+  indexHeaderContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  indexHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  indexHeaderLogo: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  indexWelcomeText: {
+    fontSize: 14,
+    color: '#888',
+  },
+  indexUsernameText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  indexHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  indexResetButtonContainer: {
+    marginHorizontal: 8,
+  },
+  indexSettingsButton: {
+    marginHorizontal: 10,
+  },
+  
+  // Transactions header styles
+  indexTransactionsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 24,
+    marginBottom: 8,
+  },
+  indexTransactionsHeaderContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  indexTransactionsHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  indexTransactionsIcon: {
+    marginRight: 6,
+  },
+  indexTransactionsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  indexResultsCount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  indexFilterButton: {
+    marginLeft: 12,
+    position: 'relative',
+  },
+  indexFilterBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#ff4757',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  indexFilterBadgeText: {
+    color: COLORS.white,
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  indexAddTransactionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 30,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: COLORS.primary,
+    marginLeft: 12,
+  },
+  indexAddIcon: {
+    marginRight: 4,
+  },
+  indexAddButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+  
+  // Enhanced Filter panel styles
+  indexFilterPanel: {
+    position: 'absolute',
+    top: 30,
+    left: 16,
+    right: 16,
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 15,
+    zIndex: 9999,
+  },
+  indexFilterHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  indexFilterTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  indexFilterCloseButton: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: '#f8f8f8',
+  },
+  
+  // Compact Tabs
+  indexFilterCompactTabs: {
+    flexDirection: 'row',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 6,
+  },
+  indexFilterCompactTab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: '#f8f8f8',
+  },
+  indexFilterCompactTabActive: {
+    backgroundColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  
+  // Compact Content
+  indexFilterContent: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  indexFilterTabContent: {
+    paddingVertical: 4,
+    paddingBottom: 4,
+  },
+  indexFilterCompactSectionTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginBottom: 6,
+    marginTop: 2,
+  },
+  
+  // Compact Categories
+  indexFilterCompactActions: {
+    flexDirection: 'row',
+    marginBottom: 6,
+    gap: 8,
+  },
+  indexFilterCompactActionButton: {
+    flex: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  indexFilterCompactActionText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterCompactCategoriesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 8,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  indexFilterCompactCategoryCard: {
+    width: '22%',
+    height: 45,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    flexDirection: 'row',
+  },
+  indexFilterCompactCategoryCardSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  indexFilterCompactCategoryCardText: {
+    fontSize: 8,
+    fontWeight: '600',
+    color: COLORS.text,
+    textAlign: 'center',
+  },
+  indexFilterCompactCategoryCardTextSelected: {
+    color: COLORS.white,
+  },
+  
+  // Compact Amount
+  indexFilterCompactSlider: {
+    width: '100%',
+    height: 40,
+    marginBottom: 12,
+  },
+  indexFilterCompactAmountDisplay: {
+    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 16,
+    paddingVertical: 12,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+  },
+  
+  // Compact Quick Buttons
+  indexFilterCompactQuickButtons: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 20,
+  },
+  indexFilterCompactQuickButton: {
+    flex: 1,
+    paddingVertical: 20,
+    paddingHorizontal: 8,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  indexFilterCompactQuickButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  indexFilterCompactQuickButtonText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  indexFilterCompactQuickButtonTextActive: {
+    color: COLORS.white,
+  },
+  indexFilterCompactQuickButtonRange: {
+    fontSize: 8,
+    color: '#666',
+    marginTop: 1,
+  },
+  indexFilterCompactQuickButtonRangeActive: {
+    color: COLORS.white,
+  },
+  
+  // Compact Date
+  indexFilterCompactDateButtons: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: 8,
+  },
+  indexFilterCompactDateButton: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  indexFilterCompactDateButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  indexFilterCompactDateButtonText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterCompactDateButtonTextActive: {
+    color: COLORS.white,
+  },
+  
+  // Compact Sort
+  indexFilterCompactSortOptions: {
+    gap: 4,
+    marginBottom: 6,
+  },
+  indexFilterCompactSortOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    gap: 8,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  indexFilterCompactSortOptionActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  indexFilterCompactSortOptionText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterCompactSortOptionTextActive: {
+    color: COLORS.white,
+  },
+  indexFilterCompactSortOrder: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: 4,
+  },
+  indexFilterCompactSortOrderButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  indexFilterCompactSortOrderButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  indexFilterCompactSortOrderText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterCompactSortOrderTextActive: {
+    color: COLORS.white,
+  },
+  
+  // Compact Footer
+  indexFilterCompactFooter: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    gap: 8,
+    alignItems: 'center',
+  },
+  indexFilterCompactResetButton: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    backgroundColor: '#f8f8f8',
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+  },
+  indexFilterCompactApplyButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  indexFilterCompactApplyButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  indexFilterTabs: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  indexFilterTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: '#f8f8f8',
+    gap: 4,
+  },
+  indexFilterTabActive: {
+    backgroundColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  indexFilterTabText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterTabTextActive: {
+    color: COLORS.white,
+  },
+  indexFilterContent: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  indexFilterTabContent: {
+    paddingVertical: 12,
+    paddingBottom: 24,
+  },
+  indexFilterSection: {
+    marginBottom: 24,
+  },
+  indexFilterSectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginBottom: 12,
+    marginTop: 8,
+  },
+  
+  // Categories Grid
+  indexFilterCategoryActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+    gap: 12,
+  },
+  indexFilterCategoryActionButton: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  indexFilterCategoryActionText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterCategoriesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  indexFilterCategoryCard: {
+    width: '31%',
+    aspectRatio: 1,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  indexFilterCategoryCardSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  indexFilterCategoryCardText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: COLORS.text,
+    textAlign: 'center',
+  },
+  indexFilterCategoryCardTextSelected: {
+    color: COLORS.white,
+  },
+  
+  // Amount Filter
+  indexFilterSlider: {
+    width: '100%',
+    height: 40,
+    marginBottom: 8,
+  },
+  indexFilterAmountDisplay: {
+    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 16,
+    paddingVertical: 8,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+  },
+  indexFilterQuickButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  indexFilterQuickButton: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  indexFilterQuickButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  indexFilterQuickButtonText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  indexFilterQuickButtonTextActive: {
+    color: COLORS.white,
+  },
+  indexFilterQuickButtonRange: {
+    fontSize: 10,
+    color: '#666',
+    marginTop: 2,
+  },
+  indexFilterQuickButtonRangeActive: {
+    color: COLORS.white,
+  },
+  
+  // Date Filter
+  indexFilterDateButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  indexFilterDateButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  indexFilterDateButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  indexFilterDateButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterDateButtonTextActive: {
+    color: COLORS.white,
+  },
+  
+  // Sort Filter
+  indexFilterSortOptions: {
+    gap: 8,
+    marginBottom: 16,
+  },
+  indexFilterSortOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 12,
+    gap: 12,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  indexFilterSortOptionActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  indexFilterSortOptionText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterSortOptionTextActive: {
+    color: COLORS.white,
+  },
+  indexFilterSortOrder: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  indexFilterSortOrderButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 12,
+    gap: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  indexFilterSortOrderButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  indexFilterSortOrderText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  indexFilterSortOrderTextActive: {
+    color: COLORS.white,
+  },
+  
+  // Filter Footer
+  indexFilterFooter: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    gap: 12,
+  },
+  indexFilterResetButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: '#f8f8f8',
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    gap: 6,
+  },
+  indexFilterResetButtonText: {
+    color: COLORS.primary,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  indexFilterApplyButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: COLORS.primary,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  indexFilterApplyButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  
+  // SwipeListView hidden item styles
+  indexSwipeHiddenItem: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    marginVertical: 4,
+  },
+  indexSwipeActionButton: {
+    backgroundColor: '#ffffff30',
+    padding: 12,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { COLORS } from "@/constants/colors";
 import { useAuth } from "@clerk/clerk-expo";
 import { API_URL } from "../../constants/api";
+import { styles } from "../../assets/styles/settings.style";
 
 
 export default function SettingsScreen() {
@@ -120,38 +121,18 @@ export default function SettingsScreen() {
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        backgroundColor: "#fff",
-        paddingVertical: 10,
-        paddingHorizontal: 16,
-        borderRadius: 14,
-        marginBottom: 8,
-        shadowColor: "#000",
-        shadowOpacity: 0.08,
-        shadowOffset: { width: 0, height: 2 },
-        shadowRadius: 4,
-        elevation: 3,
-      }}
+      style={styles.settingItem}
     >
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <View style={styles.settingItemLeft}>
         <View
-          style={{
-            backgroundColor: color + "22",
-            padding: 10,
-            borderRadius: 10,
-            marginRight: 14,
-            justifyContent: "center",
-            alignItems: "center",
-            width: 38,
-            height: 38,
-          }}
+          style={[
+            styles.settingItemIcon,
+            { backgroundColor: color + "22" }
+          ]}
         >
           <Ionicons name={icon} size={19} color={color} />
         </View>
-        <Text style={{ fontSize: 14, fontWeight: "600", color: COLORS.text }}>
+        <Text style={styles.settingItemText}>
           {text}
         </Text>
       </View>
@@ -160,17 +141,8 @@ export default function SettingsScreen() {
   );
 
   const Section = ({ title, children }) => (
-    <View style={{ marginBottom: 28 }}>
-      <Text
-        style={{
-          fontSize: 14,
-          fontWeight: "bold",
-          color: COLORS.primary,
-          marginBottom: 9,
-          textTransform: "uppercase",
-          letterSpacing: 0.8,
-        }}
-      >
+    <View style={styles.sectionContainer}>
+      <Text style={styles.sectionTitle}>
         {title}
       </Text>
       {children}
@@ -182,53 +154,21 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#f5f7fa" }}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: 20,
-          paddingTop: 20,
-          paddingBottom: 15,
-          backgroundColor: COLORS.background,
-          shadowColor: "#000",
-          shadowOpacity: 0.05,
-          shadowOffset: { width: 0, height: 3 },
-          shadowRadius: 10,
-          elevation: 6,
-        }}
-      >
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 6 }}>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
-        <Text
-          style={{
-            flex: 1,
-            textAlign: "center",
-            fontSize: 20,
-            fontWeight: "bold",
-            color: COLORS.text,
-          }}
-        >
+        <Text style={styles.headerTitle}>
           Settings
         </Text>
-        <View style={{ width: 30 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
-      <View
-        style={{
-          height: 1,
-          backgroundColor: "#ddd",
-          marginHorizontal: 20,
-        }}
-      />
+      <View style={styles.divider} />
 
       <ScrollView
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: 24,
-          paddingBottom: 40,
-        }}
+        contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
         <Section title="Account">
@@ -238,14 +178,7 @@ export default function SettingsScreen() {
             text="View History"
             onPress={showComingSoonAlert}
             rightElement={
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "500",
-                  color: "#999",
-                  fontStyle: "italic",
-                }}
-              >
+              <Text style={styles.comingSoonText}>
                 (Coming Soon)
               </Text>
             }
@@ -262,14 +195,7 @@ export default function SettingsScreen() {
             text="Dark Mode"
             onPress={showComingSoonAlert}
             rightElement={
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "500",
-                  color: "#999",
-                  fontStyle: "italic",
-                }}
-              >
+              <Text style={styles.comingSoonText}>
                 (Coming Soon)
               </Text>
             }
@@ -291,26 +217,11 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        <View style={{ alignItems: "center" }}>
-          <Text
-            style={{
-              fontSize: 12,
-              color: "#888",
-              fontWeight: "500",
-              textAlign: "center",
-            }}
-          >
+        <View style={styles.footerContainer}>
+          <Text style={styles.copyrightText}>
             © 2025 Nestly • Developed by Manuel González Gamito
           </Text>
-          <Text
-            style={{
-              fontSize: 10,
-              color: "#aaa",
-              marginTop: 4,
-              textAlign: "center",
-              letterSpacing: 0.5,
-            }}
-          >
+          <Text style={styles.versionText}>
             All rights reserved — Version 1.0.0
           </Text>
         </View>
