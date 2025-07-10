@@ -14,10 +14,16 @@ export const useTransactions = (userId) => {
     const fetchTransactions = useCallback(async () => {
         try {
             const response = await fetch(`${API_URL}/transactions/${userId}`);
-            const data = await response.json();
-            setTransactions(data);
+            if (response.ok) {
+                const data = await response.json();
+                setTransactions(Array.isArray(data) ? data : []);
+            } else {
+                console.warn("Failed to fetch transactions");
+                setTransactions([]);
+            }
         } catch (error) {
             console.error("Error fetching transactions:", error);
+            setTransactions([]);
         }
     }, [userId] );
 

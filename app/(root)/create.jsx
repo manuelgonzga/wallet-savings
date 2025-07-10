@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   View,
   Text,
@@ -13,11 +13,13 @@ import {
   Platform
 } from 'react-native'
 import { useRouter } from "expo-router"
-import { useUser } from "@clerk/clerk-expo"
+import { useUser, useAuth } from "@clerk/clerk-expo"
 import { API_URL } from '../../constants/api'
 import { styles } from "../../assets/styles/create.styles"
 import { COLORS } from '../../constants/colors'
 import { Ionicons } from "@expo/vector-icons"
+import { useAccount } from '../../hooks/useAccount'
+import { getCurrencySymbol } from '../../constants/currencies'
 
 const CATEGORIES = [
   { id: "food", name: "Food & Drinks", icon: "fast-food" },
@@ -41,11 +43,26 @@ const CATEGORIES = [
 const CreateScreen = () => {
   const router = useRouter()
   const { user } = useUser()
+  const { getToken, userId } = useAuth()
+
+  // Hook para manejar la cuenta del usuario
+  const { account, fetchAccount } = useAccount(
+    getToken, 
+    userId, 
+    user?.emailAddresses?.[0]?.emailAddress
+  )
 
   const [title, setTitle] = useState("")
   const [amount, setAmount] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+
+  // Cargar información de la cuenta al montar el componente
+  useEffect(() => {
+    if (userId && !account.loading) {
+      fetchAccount();
+    }
+  }, [userId]); // Solo depende de userId
 
   const handleCreate = async () => {
     if (!title.trim()) return Alert.alert("Error", "Please enter a transaction title")
@@ -132,7 +149,7 @@ const CreateScreen = () => {
                   onChangeText={setAmount}
                   keyboardType="decimal-pad"
                 />
-                <Text style={styles.currencySymbol}>€</Text>
+                <Text style={styles.currencySymbol}>{getCurrencySymbol(account.currency)}</Text>
               </View>
 
               {/* TITLE INPUT */}

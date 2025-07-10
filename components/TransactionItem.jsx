@@ -5,6 +5,7 @@ import { styles } from "../assets/styles/home.styles";
 import { COLORS } from "../constants/colors";
 import { formatDate } from "../lib/utils";
 import { useRouter } from "expo-router";
+import { getCurrencySymbol } from "../constants/currencies";
 
 // 💡 Mismo listado que en /create
 const CATEGORY_ICONS = {
@@ -25,7 +26,7 @@ const CATEGORY_ICONS = {
   Other: "ellipsis-horizontal",
 };
 
-export const TransactionItem = ({ item, handleDelete }) => {
+export const TransactionItem = ({ item, handleDelete, currency = "USD" }) => {
   const iconName = CATEGORY_ICONS[item.category] || "pricetag-outline";
   const router = useRouter();
 
@@ -50,7 +51,7 @@ export const TransactionItem = ({ item, handleDelete }) => {
               { color: "#1B5E20" },
             ]}
           >
-            -{Math.abs(parseFloat(item.amount)).toFixed(2)}€
+            -{Math.abs(parseFloat(item.amount)).toFixed(2)}{getCurrencySymbol(currency)}
           </Text>
           <Text style={styles.transactionDate}>
             {formatDate(item.created_at)}

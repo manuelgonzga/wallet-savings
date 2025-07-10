@@ -16,28 +16,30 @@ import { RealtimeDecimalCard } from "./RealtimeDecimalCard";
 const screenWidth = Dimensions.get("window").width;
 const CARD_SCALE = 0.95;
 
-export default function SwipeBalance({ summary, settings, transactions }) {
+export default function SwipeBalance({ summary, settings, transactions, currency = "USD" }) {
   const cards = [
     <BalanceCard
       key="balance"
       summary={summary}
       settings={settings}
       transactions={transactions}
+      currency={currency}
     />,
-    <GraphCard key="graph" settings={settings} transactions={transactions} />,
-    <CategoryPieCard key="categories" transactions={transactions} />,
+    <GraphCard key="graph" settings={settings} transactions={transactions} currency={currency} />,
+    <CategoryPieCard key="categories" transactions={transactions} currency={currency} />,
     <RealtimeDecimalCard
       key="realtime"
       settings={settings}
       transactions={transactions}
+      currency={currency}
     />,
   ];
 
-  const [cardOrder, setCardOrder] = useState(cards.map((_, i) => i));
+  const [cardOrder, setCardOrder] = useState((cards || []).map((_, i) => i));
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   const position = useRef(new Animated.Value(0)).current;
-  const topOffsets = useRef(cards.map(() => new Animated.Value(0))).current;
+  const topOffsets = useRef((cards || []).map(() => new Animated.Value(0))).current;
 
   const backCardScale = useRef(new Animated.Value(CARD_SCALE)).current;
   const backCardOpacity = useRef(new Animated.Value(0.8)).current;

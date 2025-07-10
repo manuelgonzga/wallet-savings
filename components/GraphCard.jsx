@@ -4,6 +4,7 @@ import { LineChart } from "react-native-chart-kit";
 import { COLORS } from "../constants/colors";
 import { styles } from "../assets/styles/home.styles";
 import { Ionicons } from "@expo/vector-icons";
+import { getCurrencySymbol } from "../constants/currencies";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -18,7 +19,7 @@ const parseDateWithoutTimezone = (dateStr) => {
   return new Date(dateStr + "T00:00:00");
 };
 
-const GraphCard = ({ transactions = [], settings = {} }) => {
+const GraphCard = ({ transactions = [], settings = {}, currency = "USD" }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipOpacity = useState(new Animated.Value(0))[0];
 
@@ -85,7 +86,7 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
     dailyExpensesMap[key] = 0;
   });
 
-  transactions.forEach((tx) => {
+  (transactions || []).forEach((tx) => {
     const amt = parseFloat(tx.amount);
     if (!isNaN(amt) && amt < 0 && tx.created_at) {
       const txDateStr = extractDateString(tx.created_at);
@@ -98,7 +99,7 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
   });
 
   // Filtramos fechas para mostrar solo las válidas
-  const filteredDates = dates.filter((date) => {
+  const filteredDates = (dates || []).filter((date) => {
     const dateKey = date.toISOString().split("T")[0];
     if (date <= today) {
       return true;
@@ -311,7 +312,7 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
         }}
         width={screenWidth - 56}
         height={161}
-        yAxisSuffix="€"
+        yAxisSuffix={getCurrencySymbol(currency)}
         fromZero
         chartConfig={{
           backgroundColor: COLORS.white,

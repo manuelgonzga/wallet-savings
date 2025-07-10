@@ -4,10 +4,11 @@ import Svg, { Circle } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { styles } from "../assets/styles/home.styles";
+import { getCurrencySymbol } from "../constants/currencies";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
+export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency = "USD" }) => {
   const [currentValue, setCurrentValue] = useState(0);
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipOpacity = useRef(new Animated.Value(0)).current;
@@ -104,7 +105,7 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
     const totalAccumulated = daysPassed * perDayAmount + todayAmount;
 
     // Solo contar gastos del período actual (desde start_date)
-    const totalExpenses = transactions.reduce((sum, tx) => {
+    const totalExpenses = (transactions || []).reduce((sum, tx) => {
       if (!tx.created_at) return sum;
       
       const txDate = new Date(tx.created_at);
@@ -126,7 +127,7 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
       if (nowInner >= deadline) {
         clearInterval(interval);
         // Al final del período, calcular gastos finales solo del período
-        const finalExpenses = transactions.reduce((sum, tx) => {
+        const finalExpenses = (transactions || []).reduce((sum, tx) => {
           if (!tx.created_at) return sum;
           const txDate = new Date(tx.created_at);
           const amt = parseFloat(tx.amount);
@@ -279,19 +280,19 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
           <Text
             style={[styles.balanceStatAmount, { color: COLORS.income, marginBottom: 10 }]}
           >
-            +{perMinute.toFixed(4)}€
+            +{perMinute.toFixed(4)}{getCurrencySymbol(currency)}
           </Text>
 
           <Text style={styles.balanceStatLabel}>Per Hour</Text>
           <Text
             style={[styles.balanceStatAmount, { color: COLORS.income, marginBottom: 10 }]}
           >
-            +{perHour.toFixed(4)}€
+            +{perHour.toFixed(4)}{getCurrencySymbol(currency)}
           </Text>
 
           <Text style={styles.balanceStatLabel}>Per Day</Text>
           <Text style={[styles.balanceStatAmount, { color: COLORS.income }]}>
-            +{perDay.toFixed(4)}€
+            +{perDay.toFixed(4)}{getCurrencySymbol(currency)}
           </Text>
         </View>
 
@@ -329,7 +330,7 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
             <Text style={[styles.balanceStatAmount, { fontSize: 24, color: progressStroke }]}>
               {currentValue.toFixed(4)}
             </Text>
-            <Text style={[styles.balanceStatLabel, { color: progressStroke }]}>€</Text>
+            <Text style={[styles.balanceStatLabel, { color: progressStroke }]}>{getCurrencySymbol(currency)}</Text>
           </View>
         </View>
       </View>

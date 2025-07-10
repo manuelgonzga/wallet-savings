@@ -1,16 +1,37 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, ScrollView, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { COLORS } from "@/constants/colors";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth, useUser } from "@clerk/clerk-expo";
 import { API_URL } from "../../constants/api";
 import { styles } from "../../assets/styles/settings.style";
+import { useAccount } from "../../hooks/useAccount";
+import UsernameModal from "../../components/UsernameModal";
+import CurrencyModal from "../../components/CurrencyModal";
+import { getCurrencySymbol } from "@/constants/currencies";
 
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { signOut, getToken } = useAuth();
+  const { signOut, getToken, userId } = useAuth();
+  const { user } = useUser();
+  const [usernameModalVisible, setUsernameModalVisible] = useState(false);
+  const [currencyModalVisible, setCurrencyModalVisible] = useState(false);
+
+  // Hook para manejar la cuenta del usuario
+  const { account, fetchAccount, updateUsername, updateCurrency } = useAccount(
+    getToken, 
+    userId, 
+    user?.emailAddresses?.[0]?.emailAddress
+  );
+
+  // Cargar información de la cuenta al montar el componente
+  useEffect(() => {
+    if (userId && !account.loading) {
+      fetchAccount();
+    }
+  }, [userId]); // Solo depende de userId
 
   const handleSignOut = () => {
     Alert.alert(
@@ -72,7 +93,7 @@ export default function SettingsScreen() {
                     try {
                       const token = await getToken();
 
-                      const response = await fetch(`${API_URL}/users/delete-account`, {
+                      const response = await fetch(`${API_URL}/account/delete-account`, {
                         method: "POST",
                         headers: {
                           Authorization: `Bearer ${token}`,
@@ -173,6 +194,17 @@ export default function SettingsScreen() {
       >
         <Section title="Account">
           <SettingItem
+            icon="person-outline"
+            color={COLORS.primary}
+            text="Change Username"
+            onPress={() => setUsernameModalVisible(true)}
+            rightElement={
+              <Text style={styles.valueText}>
+                {account.username || "Loading..."}
+              </Text>
+            }
+          />
+          <SettingItem
             icon="time-outline"
             color={COLORS.primary}
             text="View History"
@@ -187,7 +219,17 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="Preferences">
-          <SettingItem icon="cash-outline" color={COLORS.primary} text="Change Currency" onPress={() => {}} />
+          <SettingItem 
+            icon="cash-outline" 
+            color={COLORS.primary} 
+            text="Change Currency" 
+            onPress={() => setCurrencyModalVisible(true)}
+            rightElement={
+              <Text style={styles.valueText}>
+                {getCurrencySymbol(account.currency)} {account.currency}
+              </Text>
+            }
+          />
           <SettingItem icon="bar-chart-outline" color={COLORS.primary} text="Change Spending Limit" onPress={() => {}} />
           <SettingItem
             icon="moon-outline"
@@ -226,6 +268,21 @@ export default function SettingsScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {/* Modales */}
+      <UsernameModal
+        visible={usernameModalVisible}
+        onClose={() => setUsernameModalVisible(false)}
+        currentUsername={account.username}
+        onUpdate={updateUsername}
+      />
+
+      <CurrencyModal
+        visible={currencyModalVisible}
+        onClose={() => setCurrencyModalVisible(false)}
+        currentCurrency={account.currency}
+        onUpdate={updateCurrency}
+      />
     </View>
   );
 }

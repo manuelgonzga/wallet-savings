@@ -12,12 +12,14 @@ import {
   Platform
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser, useAuth } from "@clerk/clerk-expo";
 import { useState, useEffect } from 'react';
 import { API_URL } from '../../constants/api';
 import { styles } from "../../assets/styles/create.styles";
 import { COLORS } from '../../constants/colors';
 import { Ionicons } from "@expo/vector-icons";
+import { useAccount } from '../../hooks/useAccount';
+import { getCurrencySymbol } from '../../constants/currencies';
 
 const CATEGORIES = [
   { id: "food", name: "Food & Drinks", icon: "fast-food" },
@@ -41,12 +43,27 @@ const CATEGORIES = [
 const EditScreen = () => {
   const router = useRouter();
   const { user } = useUser();
+  const { getToken, userId } = useAuth();
   const { id, title: initialTitle, amount: initialAmount, category: initialCategory } = useLocalSearchParams();
+
+  // Hook para manejar la cuenta del usuario
+  const { account, fetchAccount } = useAccount(
+    getToken, 
+    userId, 
+    user?.emailAddresses?.[0]?.emailAddress
+  );
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  // Cargar información de la cuenta al montar el componente
+  useEffect(() => {
+    if (userId && !account.loading) {
+      fetchAccount();
+    }
+  }, [userId]); // Solo depende de userId
 
   useEffect(() => {
     if (initialTitle) setTitle(initialTitle);
@@ -148,7 +165,7 @@ const EditScreen = () => {
             onChangeText={setAmount}
             keyboardType="decimal-pad"  // Mejor UX
           />
-          <Text style={styles.currencySymbol}>€</Text>
+          <Text style={styles.currencySymbol}>{getCurrencySymbol(account.currency)}</Text>
         </View>
 
         {/* TITLE */}

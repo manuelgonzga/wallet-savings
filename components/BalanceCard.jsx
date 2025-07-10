@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { styles } from "../assets/styles/home.styles";
 import { COLORS } from "../constants/colors";
 import { useRouter } from "expo-router";
+import { getCurrencySymbol } from "../constants/currencies";
 
 const NoSettingsFound = () => {
   const router = useRouter();
@@ -33,7 +34,7 @@ const NoSettingsFound = () => {
   );
 };
 
-export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) => {
+export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], currency = "USD" }) => {
   const [now, setNow] = useState(new Date());
 
   // Tooltip control
@@ -112,7 +113,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
       // Calcular cuánto se permite gastar hasta el final del día actual (incluyendo hoy)
       const allowedSoFar = dailyLimit * (diffDays + 1);
 
-      const expensesSoFar = transactions
+      const expensesSoFar = (transactions || [])
         .filter(t => {
           if (!t.created_at) return false;
           const tDate = getLocalDateWithoutTime(new Date(t.created_at));
@@ -199,7 +200,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
           { fontSize: 26, fontWeight: "700", marginBottom: 14 },
         ]}
       >
-        {totalAllowed.toFixed(2)}€
+        {totalAllowed.toFixed(2)}{getCurrencySymbol(currency)}
         <Text style={styles.smallText}> in {days} {days === 1 ? "day" : "days"}</Text>
       </Text>
 
@@ -224,7 +225,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
               },
             ]}
           >
-            {availableToday.toFixed(2)}€
+            {availableToday.toFixed(2)}{getCurrencySymbol(currency)}
           </Text>
         </View>
 
@@ -250,7 +251,7 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
               },
             ]}
           >
-            {totalAvailable.toFixed(2)}€
+            {totalAvailable.toFixed(2)}{getCurrencySymbol(currency)}
           </Text>
         </View>
       </View>

@@ -1,4 +1,4 @@
-import { useUser } from '@clerk/clerk-expo';
+import { useUser, useAuth } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import {
   Image,
@@ -13,6 +13,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTransactions } from '../../hooks/useTransactions';
 import { useUserSettings } from '../../hooks/useUserSettings';
+import { useAccount } from '../../hooks/useAccount';
 import { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import PageLoader from '../../components/PageLoader';
@@ -24,6 +25,7 @@ import { SwipeListView } from 'react-native-swipe-list-view';
 import { ResetSettingsButton } from '../../components/ResetSettingsButton';
 import PageClean from '../../components/PageClean';
 import { COLORS } from '../../constants/colors';
+import { getCurrencySymbol } from '../../constants/currencies';
 import SwipeBalance from '../../components/SwipeBalance';
 import Slider from '@react-native-community/slider';
 
@@ -48,14 +50,20 @@ const CATEGORIES = [
 
 export default function Page() {
   const { user } = useUser();
+  const { getToken, userId } = useAuth();
   const router = useRouter();
-
-  const userId = user?.id || '';
 
   const { transactions, summary, isLoading, loadData, deleteTransaction } =
     useTransactions(userId);
 
   const { settings, fetchSettings } = useUserSettings(userId);
+
+  // Hook para manejar la cuenta del usuario
+  const { account, fetchAccount } = useAccount(
+    getToken, 
+    userId, 
+    user?.emailAddresses?.[0]?.emailAddress
+  );
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -69,16 +77,22 @@ export default function Page() {
   // Animation for filter panel
   const filterAnimation = useState(new Animated.Value(0))[0];
 
-  const maxTransactionAmount = transactions.length
+  const maxTransactionAmount = (transactions && transactions.length)
     ? Math.max(...transactions.map(tx => Math.abs(parseFloat(tx.amount))))
     : 100;
+
+  useEffect(() => {
+    if (userId && !account.loading) {
+      fetchAccount();
+    }
+  }, [userId]); // Solo depende de userId
 
   useEffect(() => {
     if (userId) {
       loadData();
       fetchSettings();
     }
-  }, [userId, loadData, fetchSettings]);
+  }, [userId]); // Solo depende de userId
 
   useEffect(() => {
     setFilterAmount(maxTransactionAmount);
@@ -89,14 +103,17 @@ export default function Page() {
       if (userId) {
         loadData();
         fetchSettings();
+        fetchAccount(); // Actualizar info de cuenta cuando la pantalla recibe foco
       }
-    }, [userId, loadData, fetchSettings])
+    }, [userId])
   );
 
   const onRefresh = async () => {
     setRefreshing(true);
     if (userId) {
       await Promise.all([loadData(), fetchSettings()]);
+      // Refrescar account solo si es necesario
+      await fetchAccount();
     }
     setRefreshing(false);
   };
@@ -143,7 +160,7 @@ export default function Page() {
   };
 
   // Advanced filtering logic
-  const filteredTransactions = transactions.filter((tx) => {
+  const filteredTransactions = (transactions || []).filter((tx) => {
     // Amount filter
     const amount = Math.abs(parseFloat(tx.amount));
     const inAmountRange = amount <= filterAmount;
@@ -204,14 +221,16 @@ export default function Page() {
     });
   };
 
-  const username = user?.emailAddresses?.[0]?.emailAddress
-    ? String(
-        user.emailAddresses[0].emailAddress
-          .split('@')[0]
-          .split('.')[0]
-          .replace(/\d+$/, '')
-      )
-    : 'User';
+  // Use username from account, fallback to email prefix, or 'User'
+  const username = account.username || 
+    (user?.emailAddresses?.[0]?.emailAddress
+      ? String(
+          user.emailAddresses[0].emailAddress
+            .split('@')[0]
+            .split('.')[0]
+            .replace(/\d+$/, '')
+        )
+      : 'User');
 
   const noSettings =
     !settings ||
@@ -277,7 +296,12 @@ export default function Page() {
         </View>
 
         {/* SWIPE BALANCE CARD */}
-        <SwipeBalance summary={summary} settings={settings} transactions={transactions} />
+        <SwipeBalance 
+          summary={summary} 
+          settings={settings} 
+          transactions={transactions} 
+          currency={account.currency}
+        />
 
         {/* TRANSACTIONS HEADER */}
         <View style={[styles.transactionsHeaderContainer, styles.indexTransactionsHeader]}>
@@ -447,7 +471,7 @@ export default function Page() {
                       style={styles.indexFilterCompactSlider}
                     />
                     <Text style={styles.indexFilterCompactAmountDisplay}>
-                      €{filterAmount.toFixed(0)}
+                      {getCurrencySymbol(account.currency)}{filterAmount.toFixed(0)}
                     </Text>
                     
                     <Text style={styles.indexFilterCompactSectionTitle}>Quick Filters</Text>
@@ -510,7 +534,7 @@ export default function Page() {
         contentContainerStyle={styles.transactionsListContent}
         data={filteredTransactions}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => <TransactionItem item={item} />}
+        renderItem={({ item }) => <TransactionItem item={item} currency={account.currency} />}
         renderHiddenItem={({ item }) => (
           <LinearGradient
             colors={['#56ab2f', '#a8e063']}

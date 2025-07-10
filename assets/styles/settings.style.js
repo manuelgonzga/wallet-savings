@@ -93,6 +93,11 @@ export const styles = StyleSheet.create({
     color: "#999",
     fontStyle: "italic",
   },
+  valueText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: COLORS.textSecondary,
+  },
   footerContainer: {
     alignItems: "center",
   },

@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { styles } from "../assets/styles/home.styles";
+import { getCurrencySymbol } from "../constants/currencies";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -27,7 +28,7 @@ const pastelColors = [
   "#FFBACD",
 ];
 
-const CategoryPieCard = ({ transactions = [] }) => {
+const CategoryPieCard = ({ transactions = [], currency = "USD" }) => {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipOpacity = useRef(new Animated.Value(0)).current;
@@ -70,7 +71,7 @@ const CategoryPieCard = ({ transactions = [] }) => {
   };
 
   const categoryMap = {};
-  transactions.forEach((tx) => {
+  (transactions || []).forEach((tx) => {
     const amt = parseFloat(tx.amount);
     if (!isNaN(amt) && amt < 0 && isFinite(amt)) {
       const cat = tx.category || "Others";
@@ -363,7 +364,7 @@ const CategoryPieCard = ({ transactions = [] }) => {
                     marginLeft: 10,
                   }}
                 >
-                  {amount.toFixed(2)}€
+                  {amount.toFixed(2)}{getCurrencySymbol(currency)}
                 </Text>
               </TouchableOpacity>
             ))}
