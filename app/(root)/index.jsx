@@ -27,6 +27,7 @@ import PageClean from '../../components/PageClean';
 import { COLORS } from '../../constants/colors';
 import { getCurrencySymbol } from '../../constants/currencies';
 import SwipeBalance from '../../components/SwipeBalance';
+import BudgetPeriodIndicator from '../../components/BudgetPeriodIndicator';
 import Slider from '@react-native-community/slider';
 
 const CATEGORIES = [
@@ -305,6 +306,10 @@ export default function Page() {
           </View>
         </View>
 
+        {/* BUDGET PERIOD INDICATOR */}
+        {console.log("Index - Settings for BudgetPeriodIndicator:", settings)}
+        <BudgetPeriodIndicator settings={settings} summary={summary} />
+
         {/* SWIPE BALANCE CARD */}
         <SwipeBalance 
           summary={summary} 
@@ -375,7 +380,7 @@ export default function Page() {
               {
                 maxHeight: filterAnimation.interpolate({
                   inputRange: [0, 1],
-                  outputRange: [0, 400],
+                  outputRange: [0, 433],
                 }),
                 opacity: filterAnimation,
                 transform: [{

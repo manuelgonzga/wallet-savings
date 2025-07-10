@@ -220,7 +220,7 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
   const perDay = perHour * 24;
 
   return (
-    <View style={[styles.balanceCard, { height: 242 }]}>
+    <View style={[styles.balanceCard, { height: 244 }]}>
       {/* Icono ayuda */}
       <TouchableOpacity
         onPress={toggleTooltip}
