@@ -72,7 +72,7 @@ const CategoryPieCard = ({ transactions = [] }) => {
   const categoryMap = {};
   transactions.forEach((tx) => {
     const amt = parseFloat(tx.amount);
-    if (!isNaN(amt) && amt < 0) {
+    if (!isNaN(amt) && amt < 0 && isFinite(amt)) {
       const cat = tx.category || "Others";
       if (!categoryMap[cat]) categoryMap[cat] = 0;
       categoryMap[cat] += Math.abs(amt);
@@ -97,14 +97,14 @@ const CategoryPieCard = ({ transactions = [] }) => {
 
   const data = entries.map(([category, amount], index) => ({
     name: category,
-    amount,
+    amount: isFinite(amount) && !isNaN(amount) ? amount : 0,
     color:
       selectedIndex === index
         ? darkenColor(pastelColors[index % pastelColors.length])
         : pastelColors[index % pastelColors.length],
     legendFontColor: COLORS.textDark,
     legendFontSize: 14,
-  }));
+  })).filter(item => item.amount > 0); // Filter out items with zero or invalid amounts
 
   if (data.length === 0) {
     return (
@@ -121,13 +121,27 @@ const CategoryPieCard = ({ transactions = [] }) => {
           },
         ]}
       >
+        <Ionicons
+          name="pie-chart-outline"
+          size={64}
+          color={COLORS.textLight}
+          style={{ marginBottom: 16 }}
+        />
         <Text
           style={[
-            styles.balanceTitle,
-            { fontSize: 18, fontWeight: "bold", marginBottom: -10, marginLeft: -5 },
+            styles.balanceTitle, 
+            { fontSize: 18, fontWeight: "bold", marginBottom: 8, color: "#15803D" }
           ]}
         >
-          No Expenses to Show
+          No Expenses Data
+        </Text>
+        <Text 
+          style={[
+            styles.emptyStateText, 
+            { textAlign: "center", color: COLORS.textLight, fontSize: 14 }
+          ]}
+        >
+          Start adding expenses to see your category breakdown and spending patterns.
         </Text>
       </View>
     );

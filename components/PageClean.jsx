@@ -1,7 +1,6 @@
 import { useUser } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { Image, Text, View } from 'react-native';
-import { SignOutButton } from '@/components/SignOutButton';
 import { BalanceCard } from './BalanceCard';
 import { styles } from '../assets/styles/home.styles';
 import { TouchableOpacity } from 'react-native';
@@ -25,7 +24,7 @@ export default function PageClean({ summary, settings, transactions }) {
           {/* LEFT */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Image
-              source={require('../assets/images/logo.png')}
+              source={require('../assets/images/icon.png')}
               style={[styles.headerLogo, { width: 40, height: 40, marginRight: 12 }]}
               resizeMode="contain"
             />
@@ -43,10 +42,6 @@ export default function PageClean({ summary, settings, transactions }) {
             >
               <Ionicons name="settings-outline" size={24} color="#333" />
             </TouchableOpacity>
-
-            <View style={{ marginHorizontal: 8 }}>
-              <SignOutButton />
-            </View>
           </View>
 
         </View>

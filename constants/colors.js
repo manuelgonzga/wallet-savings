@@ -1,16 +1,4 @@
 // constants/colors.js
-const coffeeTheme = {
-  primary: "#8B593E",
-  background: "#FFF8F3",
-  text: "#4A3428",
-  border: "#E5D3B7",
-  white: "#FFFFFF",
-  textLight: "#9A8478",
-  expense: "#E74C3C",
-  income: "#2ECC71",
-  card: "#FFFFFF",
-  shadow: "#000000",
-};
 
 const forestTheme = {
   primary: "#2E7D32",     // Verde bosque principal (mantén este)
@@ -25,38 +13,22 @@ const forestTheme = {
   shadow: "rgba(0,0,0,0.2)", // Sombra más suave y realista
 };
 
-
-const purpleTheme = {
-  primary: "#6A1B9A",
-  background: "#F3E5F5",
-  text: "#4A148C",
-  border: "#D1C4E9",
-  white: "#FFFFFF",
-  textLight: "#BA68C8",
-  expense: "#D32F2F",
-  income: "#388E3C",
-  card: "#FFFFFF",
-  shadow: "#000000",
-};
-
-const oceanTheme = {
-  primary: "#0277BD",
-  background: "#E1F5FE",
-  text: "#01579B",
-  border: "#B3E5FC",
-  white: "#FFFFFF",
-  textLight: "#4FC3F7",
-  expense: "#EF5350",
-  income: "#26A69A",
-  card: "#FFFFFF",
-  shadow: "#000000",
+const forestNightTheme = {
+  primary: "#2E7D32",       // Verde bosque principal (se mantiene)
+  background: "#0D1B16",    // Verde pino muy oscuro, casi negro (más cálido que negro puro)
+  text: "#D0E8D0",          // Verde grisáceo claro para textos principales
+  border: "#4CAF50",        // Verde medio para contornos y separadores
+  white: "#1B2A24",         // Gris muy oscuro-verde para elementos de contraste suave
+  textLight: "#A5D6A7",     // Verde claro para textos secundarios y detalles
+  expense: "#E57373",       // Rojo pastel suave, cálido y visible en fondo oscuro
+  income: "#81C784",        // Verde brillante equilibrado para ingresos
+  card: "#162720",          // Tarjetas con verde pino profundo, da sensación de “bloque”
+  shadow: "rgba(0,0,0,0.5)", // Sombra más difusa y suave para resaltar sin ser dura
 };
 
 export const THEMES = {
-  coffee: coffeeTheme,
   forest: forestTheme,
-  purple: purpleTheme,
-  ocean: oceanTheme,
+  forestNight: forestNightTheme,
 };
 
 // 👇 change this to switch theme

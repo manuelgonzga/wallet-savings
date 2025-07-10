@@ -1,72 +1,93 @@
-import { useSignIn } from '@clerk/clerk-expo'
-import { Link, useRouter } from 'expo-router'
-import { Text, TextInput, TouchableOpacity, View, Image } from 'react-native'
-import { useState } from "react"
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import { styles } from "../../assets/styles/auth.styles"
-import { Ionicons } from "@expo/vector-icons"
-import { COLORS } from "../../constants/colors"
+import { useSignIn, useOAuth } from "@clerk/clerk-expo";
+import { Link, useRouter } from "expo-router";
+import { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Image,
+} from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { Ionicons } from "@expo/vector-icons";
+import * as WebBrowser from "expo-web-browser";
 
-export default function Page() {
-  const { signIn, setActive, isLoaded } = useSignIn()
-  const router = useRouter()
+import { styles } from "../../assets/styles/auth.styles";
+import { COLORS } from "../../constants/colors";
 
-  const [emailAddress, setEmailAddress] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+WebBrowser.maybeCompleteAuthSession();
 
-  // Handle the submission of the sign-in form
+export default function SignInScreen() {
+  const { signIn, setActive, isLoaded } = useSignIn();
+  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const router = useRouter();
+
+  const [emailAddress, setEmailAddress] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const signInWithGoogle = async () => {
+    try {
+      const { createdSessionId } = await startOAuthFlow();
+      if (createdSessionId) {
+        await setActive({ session: createdSessionId });
+        router.replace("/");
+      }
+    } catch (err) {
+      console.error("OAuth error", JSON.stringify(err, null, 2));
+      setError("Google sign-in failed. Please try again.");
+    }
+  };
+
   const onSignInPress = async () => {
-    if (!isLoaded) return
+    if (!isLoaded) return;
 
-    // Start the sign-in process using the email and password provided
     try {
       const signInAttempt = await signIn.create({
         identifier: emailAddress,
         password,
-      })
+      });
 
-      // If sign-in process is complete, set the created session as active
-      // and redirect the user
-      if (signInAttempt.status === 'complete') {
-        await setActive({ session: signInAttempt.createdSessionId })
-        router.replace('/')
+      if (signInAttempt.status === "complete") {
+        await setActive({ session: signInAttempt.createdSessionId });
+        router.replace("/");
       } else {
-        // If the status isn't complete, check why. User might need to
-        // complete further steps.
-        console.error(JSON.stringify(signInAttempt, null, 2))
+        console.error(JSON.stringify(signInAttempt, null, 2));
       }
     } catch (err) {
-      if (err.errors?.[0]?.code === "form_password_incorrect"){
+      if (err.errors?.[0]?.code === "form_password_incorrect") {
         setError("Password is incorrect. Please try again.");
-      }else{
-        setError("An error ocurred. Please try again");
+      } else {
+        setError("An error occurred. Please try again.");
       }
     }
-  }
+  };
 
   return (
     <KeyboardAwareScrollView
       style={{ flex: 1 }}
       contentContainerStyle={{ flexGrow: 1 }}
-      enableOnAndroid={true}
-      enableAutomaticScroll={true}
+      enableOnAndroid
+      enableAutomaticScroll
       extraScrollHeight={100}
     >
       <View style={styles.container}>
-        <Image source={require("../../assets/images/login.png")} style={styles.illustration}/>
-        <Text style={styles.title}>Welcome Back</Text>
+        <Image
+          source={require("../../assets/images/login.png")}
+          style={styles.illustration}
+        />
+
+        <Text style={styles.title}>Good to see you!</Text>
 
         {error ? (
-            <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={20} color={COLORS.expense}/>
-              <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity onPress={() => setError("")}>
-                <Ionicons name="close" size={20} color={COLORS.textLight}/> 
-              </TouchableOpacity> 
-
-            </View>
-        ) : null }
+          <View style={styles.errorBox}>
+            <Ionicons name="alert-circle" size={20} color={COLORS.expense} />
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity onPress={() => setError("")}>
+              <Ionicons name="close" size={20} color={COLORS.textLight} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         <TextInput
           style={[styles.input, error && styles.errorInput]}
@@ -74,7 +95,7 @@ export default function Page() {
           value={emailAddress}
           placeholderTextColor="#AAAAAA"
           placeholder="Enter email"
-          onChangeText={(emailAddress) => setEmailAddress(emailAddress)}
+          onChangeText={(email) => setEmailAddress(email)}
         />
 
         <TextInput
@@ -82,13 +103,30 @@ export default function Page() {
           value={password}
           placeholderTextColor="#AAAAAA"
           placeholder="Enter password"
-          secureTextEntry={true}
+          secureTextEntry
           onChangeText={(password) => setPassword(password)}
         />
 
         <TouchableOpacity style={styles.button} onPress={onSignInPress}>
           <Text style={styles.buttonText}>Sign In</Text>
         </TouchableOpacity>
+
+        {/* OR Divider */}
+        <Text style={styles.dividerText} marginTop={-2}>OR</Text>
+
+        {/* Botón Google estilo clásico */}
+        <TouchableOpacity
+          style={styles.googleButton}
+          onPress={signInWithGoogle}
+          activeOpacity={0.8}
+        >
+          <Image
+            source={require("../../assets/images/icono_google.png")}
+            style={styles.googleIcon}
+          />
+          <Text style={styles.googleButtonText}>Sign in with Google</Text>
+        </TouchableOpacity>
+
 
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>Don&apos;t have an account?</Text>
@@ -99,7 +137,16 @@ export default function Page() {
           </Link>
         </View>
 
+        <View style={styles.footerContainer} marginTop={10}>
+          <Text style={styles.footerText}>Forgot your password?</Text>
+          <Link href="/forgot-password" asChild>
+            <TouchableOpacity>
+              <Text style={styles.linkText}>Reset Password</Text>
+            </TouchableOpacity>
+          </Link>
+        </View>
+
       </View>
     </KeyboardAwareScrollView>
-  )
+  );
 }

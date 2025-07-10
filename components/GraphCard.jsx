@@ -63,7 +63,7 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
 
   const days = parseInt(settings.period_days) || 1;
   const totalAmount = parseFloat(settings.total_amount) || 0;
-  const threshold = totalAmount / days;
+  const threshold = isFinite(totalAmount / days) && !isNaN(totalAmount / days) ? totalAmount / days : 0;
 
   const startDateStr = settings.start_date || new Date().toISOString().split("T")[0];
   const startDate = parseDateWithoutTimezone(extractDateString(startDateStr));
@@ -110,29 +110,78 @@ const GraphCard = ({ transactions = [], settings = {} }) => {
   // Datos de gastos diarios (línea verde)
   const data = filteredDates.map((date) => {
     const key = date.toISOString().split("T")[0];
-    return dailyExpensesMap[key] || 0;
+    const value = dailyExpensesMap[key] || 0;
+    // Validar que el valor sea un número válido
+    return isFinite(value) && !isNaN(value) ? value : 0;
   });
 
   // Etiquetas para el eje X
   const labels = filteredDates.map((date) => String(date.getDate()));
 
-  // Cálculo línea roja acumulativa restando gastos del mismo día:
+  // Cálculo línea roja: balance acumulativo (umbral ajustado por gastos reales)
   const thresholdAccumulated = [];
   let acumulado = 0;
 
   filteredDates.forEach((_, idx) => {
     const gastoDia = data[idx] || 0;
     if (idx === 0) {
+      // Primer día: umbral menos lo que ya gasté
       acumulado = threshold - gastoDia;
     } else {
+      // Días siguientes: balance anterior + nuevo umbral - gastos del día
       acumulado = thresholdAccumulated[idx - 1] + threshold - gastoDia;
     }
+    
+    // Validar que acumulado sea un número válido
+    if (!isFinite(acumulado) || isNaN(acumulado)) {
+      acumulado = 0;
+    }
+    
     thresholdAccumulated.push(acumulado);
   });
 
-  const finalThresholdLine = data.map((value, idx) => value + thresholdAccumulated[idx]);
+  // La línea roja muestra: gastos reales + balance disponible
+  const finalThresholdLine = data.map((value, idx) => {
+    const result = value + thresholdAccumulated[idx];
+    // Validar que el resultado sea un número válido
+    return isFinite(result) && !isNaN(result) ? result : 0;
+  });
 
   const darkGreen = "#15803D";
+
+  // Verificar que tenemos datos válidos antes de renderizar el gráfico
+  if (data.length === 0 || labels.length === 0 || 
+      data.some(val => !isFinite(val) || isNaN(val)) ||
+      finalThresholdLine.some(val => !isFinite(val) || isNaN(val))) {
+    return (
+      <View
+        style={[
+          styles.balanceCard,
+          {
+            backgroundColor: COLORS.white,
+            borderRadius: 16,
+            padding: 24,
+            height: 242,
+            justifyContent: "center",
+            alignItems: "center",
+          },
+        ]}
+      >
+        <Ionicons
+          name="analytics-outline"
+          size={64}
+          color={COLORS.textLight}
+          style={{ marginBottom: 16 }}
+        />
+        <Text style={[styles.balanceTitle, { fontSize: 18, fontWeight: "bold", marginBottom: 8, color: "#15803D" }]}>
+          No Graph Data
+        </Text>
+        <Text style={[styles.emptyStateText, { textAlign: "center" }]}>
+          Not enough transaction data to display the spending graph.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View

@@ -88,11 +88,11 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
 
     const now = new Date();
 
-    const daysPassed = Math.floor(
+    const daysPassed = Math.max(0, Math.floor(
       (new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
         new Date(startDateLocal.getFullYear(), startDateLocal.getMonth(), startDateLocal.getDate())) /
         msInDay
-    );
+    ));
 
     const perDayAmount = totalAmount / periodDays;
 
@@ -103,9 +103,15 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
 
     const totalAccumulated = daysPassed * perDayAmount + todayAmount;
 
+    // Solo contar gastos del período actual (desde start_date)
     const totalExpenses = transactions.reduce((sum, tx) => {
+      if (!tx.created_at) return sum;
+      
+      const txDate = new Date(tx.created_at);
       const amt = parseFloat(tx.amount);
-      if (!isNaN(amt) && amt < 0) {
+      
+      // Solo gastos negativos Y dentro del período de presupuesto
+      if (!isNaN(amt) && amt < 0 && txDate >= startDateLocal) {
         return sum + Math.abs(amt);
       }
       return sum;
@@ -119,7 +125,17 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [] }) => {
       const nowInner = new Date();
       if (nowInner >= deadline) {
         clearInterval(interval);
-        setCurrentValue(totalAmount - totalExpenses);
+        // Al final del período, calcular gastos finales solo del período
+        const finalExpenses = transactions.reduce((sum, tx) => {
+          if (!tx.created_at) return sum;
+          const txDate = new Date(tx.created_at);
+          const amt = parseFloat(tx.amount);
+          if (!isNaN(amt) && amt < 0 && txDate >= startDateLocal) {
+            return sum + Math.abs(amt);
+          }
+          return sum;
+        }, 0);
+        setCurrentValue(totalAmount - finalExpenses);
         return;
       }
       setCurrentValue((prev) => prev + increment);

@@ -1,158 +1,278 @@
-import {useState} from 'react'
-import { Text, TextInput, TouchableOpacity, View } from 'react-native'
-import { useSignUp } from '@clerk/clerk-expo'
-import { useRouter } from 'expo-router'
-import { styles } from '@/assets/styles/auth.styles.js'
-import { Ionicons } from "@expo/vector-icons"
-import { COLORS } from "../../constants/colors"
-import { Image } from "expo-image"
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
+import { useState, useEffect } from 'react';
+import { Text, TextInput, TouchableOpacity, View, Image } from 'react-native';
+import { useSignUp, useOAuth } from '@clerk/clerk-expo';
+import { useRouter } from 'expo-router';
+import { styles } from '@/assets/styles/auth.styles.js';
+import { Ionicons } from "@expo/vector-icons";
+import { COLORS } from "../../constants/colors";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import * as WebBrowser from "expo-web-browser";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Keyboard,
+  TouchableWithoutFeedback,
+} from "react-native";
+
+WebBrowser.maybeCompleteAuthSession();
 
 export default function SignUpScreen() {
-  const { isLoaded, signUp, setActive } = useSignUp()
-  const router = useRouter()
+  const { isLoaded, signUp, setActive } = useSignUp();
+  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const router = useRouter();
 
-  const [emailAddress, setEmailAddress] = useState('')
-  const [password, setPassword] = useState('')
-  const [pendingVerification, setPendingVerification] = useState(false)
-  const [code, setCode] = useState('')
-  const [error,setError] = useState('')
+  const [emailAddress, setEmailAddress] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pendingVerification, setPendingVerification] = useState(false);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [timer, setTimer] = useState(60); 
+  const [canResend, setCanResend] = useState(false);
+
+
+  useEffect(() => {
+    let interval = null;
+    if (pendingVerification && timer > 0) {
+      interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
+    } else if (timer === 0) {
+      setCanResend(true);
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [pendingVerification, timer]);
+
+  // Google OAuth signup
+  const signUpWithGoogle = async () => {
+    try {
+      const { createdSessionId } = await startOAuthFlow();
+      if (createdSessionId) {
+        await setActive({ session: createdSessionId });
+        router.replace("/");
+      }
+    } catch (err) {
+      console.error("OAuth error", JSON.stringify(err, null, 2));
+      setError("Google sign-up failed. Please try again.");
+    }
+  };
 
   // Handle submission of sign-up form
   const onSignUpPress = async () => {
-    if (!isLoaded) return
+    if (!isLoaded) return;
 
-    // Start sign-up process using email and password provided
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     try {
       await signUp.create({
         emailAddress,
         password,
-      })
+      });
 
-      // Send user an email with verification code
-      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' })
+      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
 
-      // Set 'pendingVerification' to true to display second form
-      // and capture OTP code
-      setPendingVerification(true)
+      setPendingVerification(true);
     } catch (err) {
-      if (err.errors?.[0]?.code === "form_identifier_exists"){
-        setError("That email address is already in use. Please try another");
-      }else{
-        setError("An error ocurred. Please try again");
+      console.log("FULL ERROR:", JSON.stringify(err, null, 2));
+
+      const code = 
+        err?.errors?.[0]?.code || 
+        err?.data?.errors?.[0]?.code || 
+        err?.error?.[0]?.code;
+
+      console.log("CODE:", code);
+
+      if (code === "form_identifier_exists") {
+        setError("That email address is already in use. Please try another.");
+      } else if (code === "form_password_pwned") {
+        setError("Your password is too common or not secure enough.");
+      } else if (code === "form_password_strength") {
+        setError("Your password must be stronger. Try adding symbols, numbers or uppercase letters.");
+      } else if (code === "form_password_length_too_short") {
+        setError("Password must be at least 8 characters long.");
+      } else {
+        setError("An error occurred. Please try again.");
       }
     }
-  }
+
+  };
 
   // Handle submission of verification form
   const onVerifyPress = async () => {
-    if (!isLoaded) return
+    if (!isLoaded) return;
 
     try {
-      // Use the code the user provided to attempt verification
-      const signUpAttempt = await signUp.attemptEmailAddressVerification({
-        code,
-      })
+      const signUpAttempt = await signUp.attemptEmailAddressVerification({ code });
 
-      // If verification was completed, set the session to active
-      // and redirect the user
       if (signUpAttempt.status === 'complete') {
-        await setActive({ session: signUpAttempt.createdSessionId })
-        router.replace('/')
+        await setActive({ session: signUpAttempt.createdSessionId });
+        router.replace('/');
       } else {
-        // If the status is not complete, check why. User may need to
-        // complete further steps.
-        console.error(JSON.stringify(signUpAttempt, null, 2))
+        console.error(JSON.stringify(signUpAttempt, null, 2));
       }
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
-      // for more info on error handling
-      console.error(JSON.stringify(err, null, 2))
+      console.error(JSON.stringify(err, null, 2));
+      setError("Invalid verification code. Please try again.");
     }
-  }
+  };
+
+  // Reenviar código
+  const resendCode = async () => {
+    try {
+      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      setTimer(60);
+      setCanResend(false);
+      setError("");
+    } catch (err) {
+      console.error(JSON.stringify(err, null, 2));
+      setError("Could not resend code. Please try again.");
+    }
+  };
 
   if (pendingVerification) {
     return (
-      <View style={styles.verificationContainer}>
-        <Text style={styles.verificationTitle}>Verify your email</Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            contentContainerStyle={styles.verificationContainer}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Flecha atrás */}
+            <TouchableOpacity
+              onPress={() => {
+                setPendingVerification(false);
+                setError("");
+                setCode("");
+              }}
+            >
+              <Ionicons name="arrow-back" size={28} color={COLORS.text} />
+            </TouchableOpacity>
 
-          {error ? (
-            <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={20} color={COLORS.expense}/>
-              <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity onPress={() => setError("")}>
-                <Ionicons name="close" size={20} color={COLORS.textLight}/> 
-              </TouchableOpacity> 
+            <Text style={styles.verificationTitle}>Verify your email</Text>
 
-            </View>
-          ) : null }
+            {error ? (
+              <View style={styles.errorBox}>
+                <Ionicons name="alert-circle" size={20} color={COLORS.expense} />
+                <Text style={styles.errorText}>{error}</Text>
+                <TouchableOpacity onPress={() => setError("")}>
+                  <Ionicons name="close" size={20} color={COLORS.textLight} />
+                </TouchableOpacity>
+              </View>
+            ) : null}
 
-        <TextInput
-          style={[styles.verificationInput, error && styles.errorInput]}
-          value={code}
-          placeholder="Enter your verification code"
-          placeholderTextColor="#AAAAAA"
-          onChangeText={(code) => setCode(code)}
-        />
-        <TouchableOpacity onPress={onVerifyPress} style={styles.button}>
-          <Text style={styles.buttonText}>Verify</Text>
-        </TouchableOpacity>
-      </View>
+            <TextInput
+              style={[styles.verificationInput, error && styles.errorInput]}
+              value={code}
+              placeholder="Enter your verification code"
+              placeholderTextColor="#AAAAAA"
+              onChangeText={(code) => setCode(code)}
+              keyboardType="number-pad"    // aquí el teclado numérico
+              maxLength={6}              
+              returnKeyType="done"
+            />
+
+            <TouchableOpacity onPress={onVerifyPress} style={styles.button}>
+              <Text style={styles.buttonText}>Verify</Text>
+            </TouchableOpacity>
+
+            {canResend ? (
+              <TouchableOpacity onPress={resendCode} style={{ marginTop: 20 }}>
+                <Text style={{ color: COLORS.primary }}>Resend code</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={{ marginTop: 20, color: COLORS.textLight }}>
+                You can resend code in {timer}s
+              </Text>
+            )}
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <KeyboardAwareScrollView 
+    <KeyboardAwareScrollView
       style={{ flex: 1 }}
       contentContainerStyle={{ flexGrow: 1 }}
       enableOnAndroid={true}
       enableAutomaticScroll={true}
       extraScrollHeight={100}
     >
-        <View style={styles.container}> 
-          <Image source={require("../../assets/images/createaccount.png")} style={styles.illustration}/>
-          <Text style={styles.title}>Create Account</Text>
+      <View style={styles.container}>
+        <Image
+          source={require("../../assets/images/createaccount.png")}
+          style={styles.illustration}
+        />
+        <Text style={styles.title}>Start Your Journey!</Text>
 
-          {error ? (
-            <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={20} color={COLORS.expense}/>
-              <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity onPress={() => setError("")}>
-                <Ionicons name="close" size={20} color={COLORS.textLight}/> 
-              </TouchableOpacity> 
-
-            </View>
-          ) : null }
-
-          <TextInput
-            style={[styles.input, error && styles.errorInput]}
-            autoCapitalize="none"
-            value={emailAddress}
-            placeholderTextColor="#AAAAAA"
-            placeholder="Enter email"
-            onChangeText={(email) => setEmailAddress(email)}
-          />
-          <TextInput
-            style={[styles.input, error && styles.errorInput]}
-            value={password}
-            placeholderTextColor="#AAAAAA"
-            placeholder="Enter password"
-            secureTextEntry={true}
-            onChangeText={(password) => setPassword(password)}
-          />
-
-          <TouchableOpacity style={styles.button} onPress={onSignUpPress}>
-            <Text style={styles.buttonText}>Sign Up</Text>
-          </TouchableOpacity>
-
-          <View style={styles.footerContainer}>
-            <Text style={styles.footerText}>Already have an account?</Text>
-              <TouchableOpacity onPress={() => router.back()}>
-                <Text style={styles.linkText}>Sign In</Text>
-              </TouchableOpacity>
+        {error ? (
+          <View style={styles.errorBox}>
+            <Ionicons name="alert-circle" size={20} color={COLORS.expense} />
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity onPress={() => setError("")}>
+              <Ionicons name="close" size={20} color={COLORS.textLight} />
+            </TouchableOpacity>
           </View>
+        ) : null}
 
+        <TextInput
+          style={[styles.input, error && styles.errorInput]}
+          autoCapitalize="none"
+          value={emailAddress}
+          placeholderTextColor="#AAAAAA"
+          placeholder="Enter email"
+          onChangeText={(email) => setEmailAddress(email)}
+        />
+        <TextInput
+          style={[styles.input, error && styles.errorInput]}
+          value={password}
+          placeholderTextColor="#AAAAAA"
+          placeholder="Enter password"
+          secureTextEntry={true}
+          onChangeText={(password) => setPassword(password)}
+        />
+        <TextInput
+          style={[styles.input, error && styles.errorInput]}
+          value={confirmPassword}
+          placeholderTextColor="#AAAAAA"
+          placeholder="Confirm password"
+          secureTextEntry={true}
+          onChangeText={(confirmPassword) => setConfirmPassword(confirmPassword)}
+        />
+
+        <TouchableOpacity style={styles.button} onPress={onSignUpPress}>
+          <Text style={styles.buttonText}>Sign Up</Text>
+        </TouchableOpacity>
+
+        <Text style={[styles.dividerText, { marginTop: -2 }]}>OR</Text>
+
+        <TouchableOpacity
+          style={styles.googleButton}
+          onPress={signUpWithGoogle}
+          activeOpacity={0.8}
+        >
+          <Image
+            source={require("../../assets/images/icono_google.png")}
+            style={styles.googleIcon}
+          />
+          <Text style={styles.googleButtonText}>Sign up with Google</Text>
+        </TouchableOpacity>
+
+        <View style={styles.footerContainer}>
+          <Text style={styles.footerText}>Already have an account?</Text>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Text style={styles.linkText}>Sign In</Text>
+          </TouchableOpacity>
         </View>
+      </View>
     </KeyboardAwareScrollView>
-  )
+  );
 }

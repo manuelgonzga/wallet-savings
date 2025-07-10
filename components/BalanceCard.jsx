@@ -114,9 +114,10 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [] }) 
       const startDate = getLocalDateWithoutTime(startDateParsed);
       const msInDay = 24 * 60 * 60 * 1000;
       const diffDaysRaw = Math.floor((today - startDate) / msInDay);
-      const diffDays = Math.min(diffDaysRaw, days);
+      const diffDays = Math.max(0, Math.min(diffDaysRaw, days - 1)); // Asegurar que diffDays esté entre 0 y (days-1)
 
-      const allowedSoFar = dailyLimit * diffDays;
+      // Calcular cuánto se permite gastar hasta el final del día actual (incluyendo hoy)
+      const allowedSoFar = dailyLimit * (diffDays + 1);
 
       const expensesSoFar = transactions
         .filter(t => {

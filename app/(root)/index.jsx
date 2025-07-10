@@ -12,7 +12,6 @@ import {
   Easing,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SignOutButton } from '@/components/SignOutButton';
 import { useTransactions } from '../../hooks/useTransactions';
 import { useUserSettings } from '../../hooks/useUserSettings';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -173,7 +172,7 @@ export default function Page() {
           {/* LEFT */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Image
-              source={require('../../assets/images/logo.png')}
+              source={require('../../assets/images/icon.png')}
               style={[styles.headerLogo, { width: 40, height: 40, marginRight: 12 }]}
               resizeMode="contain"
             />
@@ -189,17 +188,14 @@ export default function Page() {
 
           {/* RIGHT */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity style={{ marginHorizontal: 8 }} onPress={() => router.push('/settings')}>
-              <Ionicons name="settings-outline" size={24} color="#333" />
-            </TouchableOpacity>
 
             <View style={{ marginHorizontal: 8 }}>
               <ResetSettingsButton />
             </View>
 
-            <View style={{ marginHorizontal: 8 }}>
-              <SignOutButton />
-            </View>
+            <TouchableOpacity style={{ marginHorizontal: 10 }} onPress={() => router.push('/settings')}>
+              <Ionicons name="settings-outline" size={24} color="#333" />
+            </TouchableOpacity>
           </View>
         </View>
 
