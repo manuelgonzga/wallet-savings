@@ -17,10 +17,25 @@ const BudgetPeriodIndicator = ({ settings, summary }) => {
   const getCurrentDay = () => {
     if (!start_date || !period_days) return 1;
     
+    // Parsear la fecha de inicio directamente como string para evitar problemas de zona horaria
+    const startDateStr = start_date.split('T')[0]; // Solo tomar la parte de fecha: "2025-07-01"
+    const [startYear, startMonth, startDay] = startDateStr.split('-').map(Number);
+    
+    // Fecha actual local
     const today = new Date();
-    const startDate = new Date(start_date);
-    const timeDiff = today - startDate;
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth() + 1; // getMonth() devuelve 0-11, necesitamos 1-12
+    const currentDay = today.getDate();
+    
+    // Crear fechas como objetos Date en la misma zona horaria
+    const startDateLocal = new Date(startYear, startMonth - 1, startDay);
+    const todayLocal = new Date(currentYear, currentMonth - 1, currentDay);
+    
+    const timeDiff = todayLocal - startDateLocal;
     const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+    
+    // Si es el mismo día que empezó, es día 1
+    // Si es 1 día después, es día 2, etc.
     return Math.max(1, Math.min(daysDiff + 1, period_days));
   };
 
