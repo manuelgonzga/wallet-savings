@@ -357,11 +357,12 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
+    marginRight: -5,
   },
   balanceCardTooltipArrow: {
     position: "absolute",
-    top: -8,
-    right: 12,
+    top: -6,
+    right: 17,
     width: 0,
     height: 0,
     borderLeftWidth: 8,
@@ -456,7 +457,7 @@ export const styles = StyleSheet.create({
   },
   graphCardTooltipArrow: {
     position: "absolute",
-    top: -8,
+    top: -6,
     right: 12,
     width: 0,
     height: 0,

@@ -79,15 +79,7 @@ export default function StartPage() {
             return;
         }
 
-        Alert.alert(
-            "Confirm",
-            "This will delete all your transactions and reset your settings. Continue?",
-            [
-                { text: "Cancel", style: "cancel" },
-                { text: "OK", onPress: () => performReset(total, days) },
-            ],
-            { cancelable: true }
-        );
+        performReset(total, days);
     };
 
     return (

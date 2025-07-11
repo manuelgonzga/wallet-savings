@@ -532,4 +532,41 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#FFFFFF",
   },
+
+  // Dark Mode Modal Styles
+  darkModeContainer: {
+    paddingVertical: 10,
+  },
+  darkModeSection: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.surface,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 16,
+  },
+  darkModeIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: COLORS.primary + "15",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 16,
+  },
+  darkModeInfo: {
+    flex: 1,
+    marginRight: 16,
+  },
+  darkModeTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  darkModeDescription: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    lineHeight: 20,
+  },
 });

@@ -29,7 +29,7 @@ export default function SettingsScreen() {
   const [deleteCountdown, setDeleteCountdown] = useState(0);
 
   // Hook para manejar la cuenta del usuario
-  const { account, fetchAccount, updateUsername, updateCurrency } = useAccount(
+  const { account, fetchAccount, updateUsername, updateCurrency, updateDarkMode } = useAccount(
     getToken, 
     userId, 
     user?.emailAddresses?.[0]?.emailAddress
@@ -157,12 +157,8 @@ export default function SettingsScreen() {
   };
 
 
-  const SettingItem = ({ icon, color, text, onPress, rightElement }) => (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      style={styles.settingItem}
-    >
+  const SettingItem = ({ icon, color, text, onPress, rightElement }) => {
+    const ItemContent = () => (
       <View style={styles.settingItemLeft}>
         <View
           style={[
@@ -176,9 +172,28 @@ export default function SettingsScreen() {
           {text}
         </Text>
       </View>
-      {rightElement}
-    </TouchableOpacity>
-  );
+    );
+
+    if (onPress) {
+      return (
+        <TouchableOpacity
+          onPress={onPress}
+          activeOpacity={0.7}
+          style={styles.settingItem}
+        >
+          <ItemContent />
+          {rightElement}
+        </TouchableOpacity>
+      );
+    }
+
+    return (
+      <View style={styles.settingItem}>
+        <ItemContent />
+        {rightElement}
+      </View>
+    );
+  };
 
   const Section = ({ title, children }) => (
     <View style={styles.sectionContainer}>
@@ -251,30 +266,53 @@ export default function SettingsScreen() {
           />
           <SettingItem 
             icon="bar-chart-outline" 
-            color={COLORS.primary} 
+            color={settings.total_amount ? COLORS.primary : COLORS.textLight} 
             text="Change Spending Limit" 
-            onPress={() => setSpendingLimitModalVisible(true)}
+            onPress={settings.total_amount ? () => setSpendingLimitModalVisible(true) : null}
             rightElement={
-              <Text style={styles.valueText}>
-                {getCurrencySymbol(account.currency)}{settings.total_amount || 0}
-              </Text>
+              settings.total_amount ? (
+                <Text style={styles.valueText}>
+                  {getCurrencySymbol(account.currency)}{settings.total_amount}
+                </Text>
+              ) : (
+                <Text style={styles.disabledText}>
+                  Not configured
+                </Text>
+              )
             }
           />
           <SettingItem 
             icon="calendar-outline" 
-            color={COLORS.primary} 
+            color={settings.period_days ? COLORS.primary : COLORS.textLight} 
             text="Change Budget Period" 
-            onPress={() => setPeriodDaysModalVisible(true)}
+            onPress={settings.period_days ? () => setPeriodDaysModalVisible(true) : null}
             rightElement={
-              <Text style={styles.valueText}>
-                {settings.period_days || 0} days
-              </Text>
+              settings.period_days ? (
+                <Text style={styles.valueText}>
+                  {settings.period_days} days
+                </Text>
+              ) : (
+                <Text style={styles.disabledText}>
+                  Not configured
+                </Text>
+              )
             }
           />
           <SettingItem
             icon="moon-outline"
             color={COLORS.primary}
             text="Dark Mode"
+            onPress={showComingSoonAlert}
+            rightElement={
+              <Text style={styles.comingSoonText}>
+                (Coming Soon)
+              </Text>
+            }
+          />
+          <SettingItem
+            icon="language-outline"
+            color={COLORS.primary}
+            text="Change Language"
             onPress={showComingSoonAlert}
             rightElement={
               <Text style={styles.comingSoonText}>
