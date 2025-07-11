@@ -11,6 +11,8 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
+import TermsModal from "../../components/TermsModal";
+import PrivacyModal from "../../components/PrivacyModal";
 
 import { styles } from "../../assets/styles/auth.styles";
 import { COLORS } from "../../constants/colors";
@@ -25,6 +27,8 @@ export default function SignInScreen() {
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
 
   const signInWithGoogle = async () => {
     try {
@@ -127,6 +131,19 @@ export default function SignInScreen() {
           <Text style={styles.googleButtonText}>Sign in with Google</Text>
         </TouchableOpacity>
 
+        {/* Terms disclaimer for Google signin */}
+        <View style={styles.googleTermsContainer}>
+          <Text style={styles.googleTermsText}>By continuing, you agree to our </Text>
+          <TouchableOpacity onPress={() => setTermsModalVisible(true)}>
+            <Text style={styles.termsLink}>Terms</Text>
+          </TouchableOpacity>
+          <Text style={styles.googleTermsText}> and </Text>
+          <TouchableOpacity onPress={() => setPrivacyModalVisible(true)}>
+            <Text style={styles.termsLink}>Privacy Policy</Text>
+          </TouchableOpacity>
+          <Text style={styles.googleTermsText}>.</Text>
+        </View>
+
 
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>Don&apos;t have an account?</Text>
@@ -147,6 +164,17 @@ export default function SignInScreen() {
         </View>
 
       </View>
+
+      {/* Terms and Privacy Modals */}
+      <TermsModal
+        visible={termsModalVisible}
+        onClose={() => setTermsModalVisible(false)}
+      />
+
+      <PrivacyModal
+        visible={privacyModalVisible}
+        onClose={() => setPrivacyModalVisible(false)}
+      />
     </KeyboardAwareScrollView>
   );
 }

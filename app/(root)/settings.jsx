@@ -12,6 +12,9 @@ import UsernameModal from "../../components/UsernameModal";
 import CurrencyModal from "../../components/CurrencyModal";
 import SpendingLimitModal from "../../components/SpendingLimitModal";
 import PeriodDaysModal from "../../components/PeriodDaysModal";
+import ContactModal from "../../components/ContactModal";
+import TermsModal from "../../components/TermsModal";
+import PrivacyModal from "../../components/PrivacyModal";
 import { getCurrencySymbol } from "@/constants/currencies";
 
 
@@ -27,6 +30,9 @@ export default function SettingsScreen() {
   const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteCountdown, setDeleteCountdown] = useState(0);
+  const [contactModalVisible, setContactModalVisible] = useState(false);
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
 
   // Hook para manejar la cuenta del usuario
   const { account, fetchAccount, updateUsername, updateCurrency, updateDarkMode } = useAccount(
@@ -323,8 +329,26 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="Support">
-          <SettingItem icon="heart-outline" color={COLORS.primary} text="Fuel Nestly’s Nest" onPress={() => {}} />
+          <SettingItem icon="heart-outline" color={COLORS.primary} text="Fuel Nestly's Nest" onPress={() => {}} />
           <SettingItem icon="star-outline" color={COLORS.primary} text="Love Nestly? Leave a Review!" onPress={() => {}} />
+          <SettingItem 
+            icon="mail-outline" 
+            color={COLORS.primary} 
+            text="Contact" 
+            onPress={() => setContactModalVisible(true)} 
+          />
+          <SettingItem 
+            icon="document-text-outline" 
+            color={COLORS.primary} 
+            text="Terms and Conditions" 
+            onPress={() => setTermsModalVisible(true)} 
+          />
+          <SettingItem 
+            icon="shield-checkmark-outline" 
+            color={COLORS.primary} 
+            text="Privacy Policy" 
+            onPress={() => setPrivacyModalVisible(true)} 
+          />
         </Section>
 
         <Section title="Data">
@@ -375,6 +399,21 @@ export default function SettingsScreen() {
         onClose={() => setPeriodDaysModalVisible(false)}
         currentPeriodDays={settings.period_days}
         onUpdate={updatePeriodDays}
+      />
+
+      <ContactModal
+        visible={contactModalVisible}
+        onClose={() => setContactModalVisible(false)}
+      />
+
+      <TermsModal
+        visible={termsModalVisible}
+        onClose={() => setTermsModalVisible(false)}
+      />
+
+      <PrivacyModal
+        visible={privacyModalVisible}
+        onClose={() => setPrivacyModalVisible(false)}
       />
 
       {/* Delete Account Modal */}

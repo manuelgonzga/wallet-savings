@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Text, TextInput, TouchableOpacity, View, Image } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View, Image, Alert } from 'react-native';
 import { useSignUp, useOAuth } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { styles } from '@/assets/styles/auth.styles.js';
@@ -14,6 +14,8 @@ import {
   Keyboard,
   TouchableWithoutFeedback,
 } from "react-native";
+import TermsModal from "../../components/TermsModal";
+import PrivacyModal from "../../components/PrivacyModal";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -30,6 +32,10 @@ export default function SignUpScreen() {
   const [error, setError] = useState('');
   const [timer, setTimer] = useState(60); 
   const [canResend, setCanResend] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
 
 
   useEffect(() => {
@@ -60,6 +66,20 @@ export default function SignUpScreen() {
   // Handle submission of sign-up form
   const onSignUpPress = async () => {
     if (!isLoaded) return;
+
+    if (!acceptedTerms || !acceptedPrivacy) {
+      let message = "You must accept ";
+      if (!acceptedTerms && !acceptedPrivacy) {
+        message += "both the Terms & Conditions and the Privacy Policy to continue.";
+      } else if (!acceptedTerms) {
+        message += "the Terms & Conditions to continue.";
+      } else {
+        message += "the Privacy Policy to continue.";
+      }
+      
+      Alert.alert("Terms Required", message, [{ text: "OK" }]);
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
@@ -271,6 +291,47 @@ export default function SignUpScreen() {
           onChangeText={(confirmPassword) => setConfirmPassword(confirmPassword)}
         />
 
+        {/* Terms and Privacy Checkboxes */}
+        <View style={styles.termsContainer}>
+          {/* Terms & Conditions Checkbox */}
+          <TouchableOpacity 
+            style={styles.checkboxContainer} 
+            onPress={() => setAcceptedTerms(!acceptedTerms)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.checkbox, acceptedTerms && styles.checkboxChecked]}>
+              {acceptedTerms && (
+                <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+              )}
+            </View>
+            <View style={styles.termsTextContainer}>
+              <Text style={styles.termsText}>I accept the </Text>
+              <TouchableOpacity onPress={() => setTermsModalVisible(true)}>
+                <Text style={styles.termsLink}>Terms & Conditions</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+
+          {/* Privacy Policy Checkbox */}
+          <TouchableOpacity 
+            style={[styles.checkboxContainer, styles.secondCheckbox]} 
+            onPress={() => setAcceptedPrivacy(!acceptedPrivacy)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.checkbox, acceptedPrivacy && styles.checkboxChecked]}>
+              {acceptedPrivacy && (
+                <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+              )}
+            </View>
+            <View style={styles.termsTextContainer}>
+              <Text style={styles.termsText}>I have read and accept the </Text>
+              <TouchableOpacity onPress={() => setPrivacyModalVisible(true)}>
+                <Text style={styles.termsLink}>Privacy Policy</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </View>
+
         <TouchableOpacity style={styles.button} onPress={onSignUpPress}>
           <Text style={styles.buttonText}>Sign Up</Text>
         </TouchableOpacity>
@@ -289,6 +350,19 @@ export default function SignUpScreen() {
           <Text style={styles.googleButtonText}>Sign up with Google</Text>
         </TouchableOpacity>
 
+        {/* Terms disclaimer for Google signup */}
+        <View style={styles.googleTermsContainer}>
+          <Text style={styles.googleTermsText}>By continuing, you agree to our </Text>
+          <TouchableOpacity onPress={() => setTermsModalVisible(true)}>
+            <Text style={styles.termsLink}>Terms</Text>
+          </TouchableOpacity>
+          <Text style={styles.googleTermsText}> and </Text>
+          <TouchableOpacity onPress={() => setPrivacyModalVisible(true)}>
+            <Text style={styles.termsLink}>Privacy Policy</Text>
+          </TouchableOpacity>
+          <Text style={styles.googleTermsText}>.</Text>
+        </View>
+
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>Already have an account?</Text>
           <TouchableOpacity onPress={() => router.back()}>
@@ -296,6 +370,17 @@ export default function SignUpScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Terms and Privacy Modals */}
+      <TermsModal
+        visible={termsModalVisible}
+        onClose={() => setTermsModalVisible(false)}
+      />
+
+      <PrivacyModal
+        visible={privacyModalVisible}
+        onClose={() => setPrivacyModalVisible(false)}
+      />
     </KeyboardAwareScrollView>
   );
 }

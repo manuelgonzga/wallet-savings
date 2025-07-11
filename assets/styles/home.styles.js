@@ -305,6 +305,10 @@ export const styles = StyleSheet.create({
   transactionsListContent: {
     paddingBottom: 20,
   },
+  transactionsListContentExpanded: {
+    paddingBottom: 40,
+    paddingTop: 10,
+  },
   
   // SwipeBalance Component Styles
   swipeBalanceContainer: {
@@ -613,6 +617,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 8,
+    paddingHorizontal: 20,
   },
   indexTransactionsHeaderContent: {
     flexDirection: 'row',
@@ -679,6 +684,20 @@ export const styles = StyleSheet.create({
     top: 10,
     left: 16,
     right: 16,
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 15,
+    zIndex: 9999,
+  },
+  indexFilterPanelExpanded: {
+    position: 'absolute',
+    top: 80,
+    left: 36,
+    right: 36,
     backgroundColor: COLORS.white,
     borderRadius: 20,
     shadowColor: '#000',
@@ -1330,11 +1349,46 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     marginVertical: 4,
   },
+  indexSwipeHiddenItemExpanded: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    marginVertical: 4,
+    marginHorizontal: 0,
+  },
   indexSwipeActionButton: {
     backgroundColor: '#ffffff30',
     padding: 12,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  // Expenses expansion styles
+  indexExpandButton: {
+    marginLeft: 8,
+  },
+  indexNormalTransactionsContainer: {
+    flex: 1,
+    marginHorizontal: 0,
+    marginBottom: 0,
+  },
+  indexExpandedTransactionsContainer: {
+    flex: 1,
+    marginHorizontal: 0,
+    paddingTop: 20,
+    paddingHorizontal: 20,
+  },
+  indexExpandedTransactionsHeader: {
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    marginBottom: 20,
+  },
+  indexExpandedTransactionsList: {
+    flex: 1,
+    marginHorizontal: 0,
   },
 });

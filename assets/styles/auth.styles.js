@@ -89,7 +89,7 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 12,
-    marginBottom: 24,
+    marginBottom: 8,
     shadowColor: "#aaa",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -457,5 +457,77 @@ export const styles = StyleSheet.create({
 
   stepLineActive: {
     backgroundColor: COLORS.primary,
+  },
+
+  // Terms and Privacy styles
+  termsContainer: {
+    marginVertical: 16,
+    paddingHorizontal: 4,
+    marginTop: 0,
+  },
+
+  checkboxContainer: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+
+  secondCheckbox: {
+    marginTop: 12,
+  },
+
+  checkbox: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
+    borderColor: COLORS.border || "#ccc",
+    borderRadius: 4,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "transparent",
+    marginTop: 1,
+  },
+
+  checkboxChecked: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+
+  termsTextContainer: {
+    flex: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+  },
+
+  termsText: {
+    fontSize: 14,
+    color: COLORS.textSecondary || "#666",
+    lineHeight: 20,
+  },
+
+  termsLink: {
+    fontSize: 14,
+    color: COLORS.primary,
+    fontWeight: "600",
+    textDecorationLine: "underline",
+    lineHeight: 20,
+  },
+
+  // Google terms disclaimer styles
+  googleTermsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+    paddingHorizontal: 16,
+  },
+
+  googleTermsText: {
+    fontSize: 11,
+    color: COLORS.textSecondary || "#666",
+    lineHeight: 18,
+    textAlign: "center",
   },
 });
