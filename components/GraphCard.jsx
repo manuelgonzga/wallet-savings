@@ -260,7 +260,7 @@ const GraphCard = ({ transactions = [], settings = {}, currency = "USD" }) => {
               <Text style={{ color: COLORS.white, fontSize: 13, lineHeight: 18 }}>
                 📈 <Text style={{ fontWeight: "bold" }}>Spending Graph:</Text> Visualize your daily expenses compared to your daily budget threshold.
                 {"\n\n"}
-                📊 <Text style={{ fontWeight: "bold" }}>Threshold Line:</Text> Watch your trends and try to stay below your red line — your limit to keep you on track and avoid overspending. Every smart choice builds a stronger future!
+                📊 <Text style={{ fontWeight: "bold" }}>Threshold Line:</Text> Watch your trends and try to stay below your blue line — your limit to keep you on track and avoid overspending. Every smart choice builds a stronger future!
                 {"\n\n"}
                 💡 <Text style={{ fontStyle: "italic" }}>
                   Tip: Keep an eye on your trends, and remember — every smart choice today builds a stronger financial future!
@@ -305,7 +305,7 @@ const GraphCard = ({ transactions = [], settings = {}, currency = "USD" }) => {
             },
             {
               data: finalThresholdLine, 
-              color: (opacity = 1) => `rgba(239, 68, 68, ${opacity})`,
+              color: (opacity = 1) => `rgba(59, 60, 246, ${opacity})`,
               strokeDashArray: [6, 4],
             },
           ],
@@ -322,7 +322,7 @@ const GraphCard = ({ transactions = [], settings = {}, currency = "USD" }) => {
           color: (opacity = 1) => `rgba(21, 128, 61, ${opacity})`,
           labelColor: (opacity = 1) => `rgba(21, 128, 61, ${opacity})`,
           propsForDots: {
-            r: "0",
+            r: "3",
             strokeWidth: "2",
             stroke: darkGreen,
           },
