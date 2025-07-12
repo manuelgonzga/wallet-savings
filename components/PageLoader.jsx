@@ -1,11 +1,15 @@
 import { View, ActivityIndicator } from "react-native"
-import { styles } from "../assets/styles/home.styles"
 import { COLORS } from "../constants/colors"
 
 const PageLoader = () => {
     return(
-        <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+        <View style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            backgroundColor: COLORS.background, // #F1F8E9
+        }}>
+            <ActivityIndicator size="large" color="#2E7D32" />
         </View>
     );
 };

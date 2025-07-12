@@ -604,7 +604,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   indexResetButtonContainer: {
-    marginHorizontal: 8,
+    marginLeft: 20,
+    marginRight: 2,
+  },
+  indexHistoryButton: {
+    marginHorizontal: 10,
   },
   indexSettingsButton: {
     marginHorizontal: 10,
@@ -615,7 +619,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 12,
+    marginTop: 12, 
     marginBottom: 8,
     paddingHorizontal: 20,
   },
@@ -631,9 +635,11 @@ export const styles = StyleSheet.create({
   },
   indexTransactionsIcon: {
     marginRight: 6,
+    marginTop: 1,
   },
   indexTransactionsTitle: {
     fontSize: 18,
+    marginTop: 12,
     fontWeight: 'bold',
   },
   indexResultsCount: {
@@ -695,7 +701,7 @@ export const styles = StyleSheet.create({
   },
   indexFilterPanelExpanded: {
     position: 'absolute',
-    top: 80,
+    top: 50,
     left: 36,
     right: 36,
     backgroundColor: COLORS.white,
@@ -1390,5 +1396,200 @@ export const styles = StyleSheet.create({
   indexExpandedTransactionsList: {
     flex: 1,
     marginHorizontal: 0,
+  },
+
+  // History Screen Styles
+  historyHeader: {
+    backgroundColor: COLORS.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    paddingTop: 50,
+  },
+  historyTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: COLORS.white,
+    flex: 1,
+    textAlign: "center",
+  },
+  headerSpacer: {
+    width: 40,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  historyContent: {
+    flex: 1,
+    padding: 16,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "600",
+    color: COLORS.textPrimary,
+    marginBottom: 12,
+  },
+  periodsContainer: {
+    flexDirection: "row",
+    paddingVertical: 8,
+  },
+  periodCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    padding: 16,
+    marginRight: 12,
+    minWidth: 200,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  selectedPeriod: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primaryLight,
+  },
+  periodHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  periodTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: COLORS.textPrimary,
+  },
+  selectedText: {
+    color: COLORS.primary,
+  },
+  activeBadge: {
+    backgroundColor: COLORS.success,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  activeBadgeText: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  periodInfo: {
+    gap: 4,
+  },
+  periodAmount: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: COLORS.textPrimary,
+  },
+  periodDates: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+  },
+  periodDuration: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+  },
+  summaryCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  summaryLabel: {
+    fontSize: 16,
+    color: COLORS.textSecondary,
+  },
+  summaryValue: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: COLORS.textPrimary,
+  },
+  expenseText: {
+    color: COLORS.error,
+  },
+  positiveText: {
+    color: COLORS.success,
+  },
+  negativeText: {
+    color: COLORS.error,
+  },
+  transactionsSection: {
+    marginTop: 8,
+  },
+  transactionsHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  transactionCount: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+  },
+  loadingContainer: {
+    padding: 32,
+    alignItems: "center",
+  },
+  loadingText: {
+    fontSize: 16,
+    color: COLORS.textSecondary,
+    marginTop: 8,
+  },
+  emptyContainer: {
+    padding: 32,
+    alignItems: "center",
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: COLORS.textSecondary,
+    marginTop: 12,
+    textAlign: "center",
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    marginTop: 4,
+    textAlign: "center",
+  },
+  
+  // Delete button for transaction item
+  deleteButton: {
+    position: 'absolute',
+    right: 16,
+    top: '50%',
+    transform: [{ translateY: -12 }],
+    padding: 8,
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2,
   },
 });

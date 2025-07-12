@@ -10,6 +10,7 @@ export const useTransactions = (userId) => {
         expenses: 0,
     });
     const [isLoading, setIsLoading] = useState(true);
+    const [transactionHistory, setTransactionHistory] = useState([]);
 
     const fetchTransactions = useCallback(async () => {
         try {
@@ -27,6 +28,25 @@ export const useTransactions = (userId) => {
         }
     }, [userId] );
 
+    const fetchTransactionsByTag = useCallback(async (settingsTag) => {
+        if (!userId || !settingsTag) return [];
+        
+        try {
+            const response = await fetch(`${API_URL}/transactions/tag/${settingsTag}`);
+            if (response.ok) {
+                const data = await response.json();
+                return Array.isArray(data) ? data : [];
+            } else {
+                console.warn("Failed to fetch transactions by tag");
+                return [];
+            }
+        } catch (error) {
+            console.error("Error fetching transactions by tag:", error);
+            Alert.alert("Error", error.message);
+            return [];
+        }
+    }, [userId]);
+
     const fetchSummary = useCallback(async () => {
         try {
             const response = await fetch(`${API_URL}/transactions/summary/${userId}`);
@@ -36,6 +56,25 @@ export const useTransactions = (userId) => {
             console.error("Error fetching summary:", error);
         }
     }, [userId] );
+
+    const fetchSummaryByTag = useCallback(async (settingsTag) => {
+        if (!userId || !settingsTag) return null;
+        
+        try {
+            const response = await fetch(`${API_URL}/transactions/summary/tag/${settingsTag}`);
+            if (response.ok) {
+                const data = await response.json();
+                return data;
+            } else {
+                console.warn("Failed to fetch summary by tag");
+                return null;
+            }
+        } catch (error) {
+            console.error("Error fetching summary by tag:", error);
+            Alert.alert("Error", error.message);
+            return null;
+        }
+    }, [userId]);
 
     const loadData = useCallback(async () => {
         if(!userId) return 
@@ -84,6 +123,9 @@ export const useTransactions = (userId) => {
         isLoading, 
         loadData, 
         deleteTransaction, 
-        deleteAllTransactions 
+        deleteAllTransactions,
+        fetchTransactionsByTag,
+        fetchSummaryByTag,
+        transactionHistory
     };
 };

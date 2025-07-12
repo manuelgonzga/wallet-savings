@@ -3,42 +3,34 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/colors';
 import { styles } from '../assets/styles/home.styles';
 import { useRouter } from 'expo-router';
-import { useUser } from '@clerk/clerk-expo';
-import { useUserSettings } from '../hooks/useUserSettings';
-import { useTransactions } from '../hooks/useTransactions';
 
 export const ResetSettingsButton = () => {
   const router = useRouter();
-  const { user } = useUser();
-  const { deleteSettings } = useUserSettings(user.id);
-  const { deleteAllTransactions } = useTransactions(user.id);
 
-  const handleReset = () => {
+  const handleNewPeriod = () => {
     Alert.alert(
-      'Reset Data',
-      'Are you sure you want to delete your spending limit AND all transactions?',
+      'New Budget Period',
+      'Start a new budget period? Your current period will be saved in history and you can set new budget parameters.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Reset',
-          style: 'destructive',
-          onPress: handleConfirmedReset,
+          text: 'Create New Period',
+          style: 'default',
+          onPress: handleConfirmedNewPeriod,
         },
       ],
       { cancelable: true }
     );
   };
 
-  const handleConfirmedReset = async () => {
-    await deleteSettings();
-    await deleteAllTransactions();
-
-    router.replace('/');
+  const handleConfirmedNewPeriod = () => {
+    // Navigate directly to start page to enter new budget data
+    router.push('/start');
   };
 
   return (
-    <TouchableOpacity style={styles.logoutButton} onPress={handleReset}>
-      <Ionicons name="reload-outline" size={22} color={COLORS.text} />
+    <TouchableOpacity style={styles.logoutButton} onPress={handleNewPeriod}>
+      <Ionicons name="add-circle-outline" size={22} color={COLORS.text} />
     </TouchableOpacity>
   );
 };

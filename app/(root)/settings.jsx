@@ -244,17 +244,6 @@ export default function SettingsScreen() {
               </Text>
             }
           />
-          <SettingItem
-            icon="time-outline"
-            color={COLORS.primary}
-            text="View History"
-            onPress={showComingSoonAlert}
-            rightElement={
-              <Text style={styles.comingSoonText}>
-                (Coming Soon)
-              </Text>
-            }
-          />
           <SettingItem icon="log-out-outline" color={COLORS.primary} text="Sign Out" onPress={handleSignOut} />
         </Section>
 

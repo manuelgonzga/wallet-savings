@@ -8,6 +8,18 @@ import { getCurrencySymbol } from "../constants/currencies";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
+// Funciones para manejo correcto de fechas (copiadas de GraphCard)
+const extractDateString = (dateStr) => {
+  if (!dateStr) return null;
+  if (dateStr.includes(" ")) return dateStr.split(" ")[0];
+  if (dateStr.includes("T")) return dateStr.split("T")[0];
+  return dateStr;
+};
+
+const parseDateWithoutTimezone = (dateStr) => {
+  return new Date(dateStr + "T00:00:00");
+};
+
 export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency = "USD" }) => {
   const [currentValue, setCurrentValue] = useState(0);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -80,16 +92,9 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
     }
 
     try {
-      const startDateRaw = settings.start_date;
-      const [year, month, day] = startDateRaw.split("T")[0].split("-").map(Number);
-      
-      // Validar que las partes de la fecha sean válidas
-      if (isNaN(year) || isNaN(month) || isNaN(day)) {
-        console.warn("Invalid date format in settings:", startDateRaw);
-        return;
-      }
-      
-      const startDateLocal = new Date(year, month - 1, day, 0, 0, 0);
+      // Usar la misma lógica de fechas que GraphCard
+      const startDateStr = settings.start_date || new Date().toISOString().split("T")[0];
+      const startDateLocal = parseDateWithoutTimezone(extractDateString(startDateStr));
       
       // Validar que la fecha sea válida
       if (isNaN(startDateLocal.getTime())) {
@@ -103,16 +108,15 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
       const msInDay = 24 * 60 * 60 * 1000;
 
       const now = new Date();
+      now.setHours(0, 0, 0, 0);
 
-      const daysPassed = Math.max(0, Math.floor(
-        (new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
-          new Date(startDateLocal.getFullYear(), startDateLocal.getMonth(), startDateLocal.getDate())) /
-          msInDay
-      ));
+      const daysPassed = Math.max(0, Math.floor((now - startDateLocal) / msInDay));
 
       const perDayAmount = totalAmount / periodDays;
 
-      const secondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      // Para el cálculo de tiempo actual del día, usar la fecha real (no la normalizada)
+      const currentTime = new Date();
+      const secondsToday = currentTime.getHours() * 3600 + currentTime.getMinutes() * 60 + currentTime.getSeconds();
       const tenthsToday = secondsToday * 10;
 
       const todayAmount = (tenthsToday * perDayAmount) / 864000;
@@ -124,7 +128,8 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
         if (!tx?.created_at) return sum;
         
         try {
-          const txDate = new Date(tx.created_at);
+          const txDateStr = extractDateString(tx.created_at);
+          const txDate = parseDateWithoutTimezone(txDateStr);
           const amt = parseFloat(tx.amount);
           
           // Validar fecha y monto
@@ -152,7 +157,8 @@ export const RealtimeDecimalCard = ({ settings = {}, transactions = [], currency
           const finalExpenses = (transactions || []).reduce((sum, tx) => {
             if (!tx?.created_at) return sum;
             try {
-              const txDate = new Date(tx.created_at);
+              const txDateStr = extractDateString(tx.created_at);
+              const txDate = parseDateWithoutTimezone(txDateStr);
               const amt = parseFloat(tx.amount);
               if (!isNaN(txDate.getTime()) && !isNaN(amt) && amt < 0 && txDate >= startDateLocal) {
                 return sum + Math.abs(amt);

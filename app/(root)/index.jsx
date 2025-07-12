@@ -295,15 +295,16 @@ export default function Page() {
         [
           { text: 'OK', style: 'default' },
           {
-            text: 'Settings',
+            text: 'New Budget',
             style: 'default',
-            onPress: () => router.push('/settings'),
+            onPress: () => router.push('/start'),
           },
         ]
       );
       return;
     }
     
+    // Si hay período válido, ir directamente a crear transacción
     router.push('/create');
   };
 
@@ -524,6 +525,10 @@ export default function Page() {
                 <ResetSettingsButton />
               </View>
 
+              <TouchableOpacity style={styles.indexHistoryButton} onPress={() => router.push('/history')}>
+                <Ionicons name="time-outline" size={24} color="#333" />
+              </TouchableOpacity>
+
               <TouchableOpacity style={styles.indexSettingsButton} onPress={() => router.push('/settings')}>
                 <Ionicons name="settings-outline" size={24} color="#333" />
               </TouchableOpacity>
@@ -595,19 +600,19 @@ export default function Page() {
               style={[
                 styles.emptyStateButton, 
                 styles.indexAddTransactionButton,
-                budgetExpired && { backgroundColor: '#999', opacity: 0.6 }
+                budgetExpired && { backgroundColor: '#888' }
               ]}
               onPress={handleAddTransaction}
               disabled={budgetExpired}
             >
               <Ionicons
-                name={budgetExpired ? "time-outline" : "add"}
+                name="add"
                 size={18}
                 color={COLORS.white}
                 style={styles.indexAddIcon}
               />
               <Text style={[styles.addButtonText, styles.indexAddButtonText]}>
-                {budgetExpired ? "Expired" : "Add"}
+                Add
               </Text>
             </TouchableOpacity>
           </View>
@@ -655,7 +660,7 @@ export default function Page() {
             disableLeftSwipe={false}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            ListEmptyComponent={<NoTransactionsFound />}
+            ListEmptyComponent={<NoTransactionsFound budgetExpired={budgetExpired} />}
           />
         </View>
       ) : (
@@ -723,19 +728,19 @@ export default function Page() {
               style={[
                 styles.emptyStateButton, 
                 styles.indexAddTransactionButton,
-                budgetExpired && { backgroundColor: '#999', opacity: 0.6 }
+                budgetExpired && { backgroundColor: '#888' }
               ]}
               onPress={handleAddTransaction}
               disabled={budgetExpired}
             >
               <Ionicons
-                name={budgetExpired ? "time-outline" : "add"}
+                name="add"
                 size={18}
                 color={COLORS.white}
                 style={styles.indexAddIcon}
               />
               <Text style={[styles.addButtonText, styles.indexAddButtonText]}>
-                {budgetExpired ? "Expired" : "Add"}
+                Add
               </Text>
             </TouchableOpacity>
           </View>
@@ -786,7 +791,7 @@ export default function Page() {
             disableLeftSwipe={false}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            ListEmptyComponent={<NoTransactionsFound />}
+            ListEmptyComponent={<NoTransactionsFound budgetExpired={budgetExpired} />}
           />
         </View>
       )}

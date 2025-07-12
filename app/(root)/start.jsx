@@ -19,6 +19,7 @@ import { useUserSettings } from "../../hooks/useUserSettings";
 import { styles } from "../../assets/styles/create.styles"; // Usamos estilos de create para parecido
 import { COLORS } from "../../constants/colors";
 import { Ionicons } from "@expo/vector-icons";
+import LoadingOverlay from '../../components/LoadingOverlay';
 
 export default function StartPage() {
     const router = useRouter();
@@ -40,8 +41,8 @@ export default function StartPage() {
         try {
             await deleteAllTransactions();
 
-            const today = new Date().toISOString().split("T")[0];
-            await saveSettings(total, days, today);
+            // saveSettings now only takes 2 parameters and creates a new period automatically
+            await saveSettings(total, days);
 
             router.push("/");
         } catch (error) {
@@ -144,11 +145,7 @@ export default function StartPage() {
                             </View>
                         </View>
 
-                        {isLoading && (
-                            <View style={styles.loadingContainer}>
-                                <ActivityIndicator size="large" color={COLORS.primary} />
-                            </View>
-                        )}
+                        {isLoading && <LoadingOverlay />}
                     </View>
                 </ScrollView>
             </TouchableWithoutFeedback>

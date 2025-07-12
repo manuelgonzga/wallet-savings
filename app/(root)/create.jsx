@@ -18,6 +18,7 @@ import { API_URL } from '../../constants/api'
 import { styles } from "../../assets/styles/create.styles"
 import { COLORS } from '../../constants/colors'
 import { Ionicons } from "@expo/vector-icons"
+import LoadingOverlay from '../../components/LoadingOverlay'
 import { useAccount } from '../../hooks/useAccount'
 import { useUserSettings } from '../../hooks/useUserSettings'
 import { getCurrencySymbol } from '../../constants/currencies'
@@ -133,6 +134,7 @@ const CreateScreen = () => {
           title,
           amount: formattedAmount,
           category: selectedCategory,
+          settings_tag: settings.settings_tag, // Include the current settings_tag
         }),
       })
 
@@ -240,11 +242,7 @@ const CreateScreen = () => {
               </View>
             </View>
 
-            {isLoading && (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color={COLORS.primary} />
-              </View>
-            )}
+            {isLoading && <LoadingOverlay />}
           </View>
         </ScrollView>
       </TouchableWithoutFeedback>

@@ -23,11 +23,16 @@ const CATEGORY_ICONS = {
   Housing: "home",
   Utilities: "bulb",
   Subscriptions: "repeat",
+  "Work/Business": "briefcase",
   Other: "ellipsis-horizontal",
 };
 
-export const TransactionItem = ({ item, handleDelete, currency = "USD" }) => {
-  const iconName = CATEGORY_ICONS[item.category] || "pricetag-outline";
+export const TransactionItem = ({ item, transaction, handleDelete, onDelete, currency = "USD" }) => {
+  // Support both 'item' and 'transaction' props for backward compatibility
+  const transactionData = item || transaction;
+  const deleteHandler = handleDelete || onDelete;
+  
+  const iconName = CATEGORY_ICONS[transactionData.category] || "pricetag-outline";
   const router = useRouter();
 
   return (
@@ -41,8 +46,8 @@ export const TransactionItem = ({ item, handleDelete, currency = "USD" }) => {
           />
         </View>
         <View style={styles.transactionLeft}>
-          <Text style={styles.transactionTitle}>{item.title}</Text>
-          <Text style={styles.transactionCategory}>{item.category}</Text>
+          <Text style={styles.transactionTitle}>{transactionData.title}</Text>
+          <Text style={styles.transactionCategory}>{transactionData.category}</Text>
         </View>
         <View style={styles.transactionRight}>
           <Text
@@ -51,13 +56,23 @@ export const TransactionItem = ({ item, handleDelete, currency = "USD" }) => {
               { color: "#1B5E20" },
             ]}
           >
-            -{Math.abs(parseFloat(item.amount)).toFixed(2)}{getCurrencySymbol(currency)}
+            -{Math.abs(parseFloat(transactionData.amount)).toFixed(2)}{getCurrencySymbol(currency)}
           </Text>
           <Text style={styles.transactionDate}>
-            {formatDate(item.created_at)}
+            {formatDate(transactionData.created_at)}
           </Text>
         </View>
       </View>
+      
+      {/* Only show delete button if deleteHandler is provided */}
+      {deleteHandler && (
+        <TouchableOpacity 
+          style={styles.deleteButton}
+          onPress={() => deleteHandler(transactionData.id)}
+        >
+          <Ionicons name="trash-outline" size={16} color={COLORS.error} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

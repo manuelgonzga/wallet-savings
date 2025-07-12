@@ -6,6 +6,18 @@ import { COLORS } from "../constants/colors";
 import { useRouter } from "expo-router";
 import { getCurrencySymbol } from "../constants/currencies";
 
+// Funciones para manejo correcto de fechas (copiadas de GraphCard)
+const extractDateString = (dateStr) => {
+  if (!dateStr) return null;
+  if (dateStr.includes(" ")) return dateStr.split(" ")[0];
+  if (dateStr.includes("T")) return dateStr.split("T")[0];
+  return dateStr;
+};
+
+const parseDateWithoutTimezone = (dateStr) => {
+  return new Date(dateStr + "T00:00:00");
+};
+
 const NoSettingsFound = () => {
   const router = useRouter();
 
@@ -90,53 +102,45 @@ export const BalanceCard = ({ summary = {}, settings = {}, transactions = [], cu
     return <NoSettingsFound />;
   }
 
-  function getLocalDateWithoutTime(date) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  }
-
   // Valores con validaciones robustas
   const totalAllowed = Math.max(0, parseFloat(settings.total_amount) || 0);
   const days = Math.max(1, parseInt(settings.period_days) || 1);
   const dailyLimit = totalAllowed / days;
 
-  const today = getLocalDateWithoutTime(now);
-  const startDateStr = settings.start_date;
+  // Usar la misma lógica de fechas que GraphCard
+  const startDateStr = settings.start_date || new Date().toISOString().split("T")[0];
+  const startDate = parseDateWithoutTimezone(extractDateString(startDateStr));
+  
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   let availableToday = dailyLimit;
 
   if (startDateStr) {
-    const startDateParsed = new Date(startDateStr);
-    if (!isNaN(startDateParsed.getTime())) {
-      const startDate = getLocalDateWithoutTime(startDateParsed);
-      const msInDay = 24 * 60 * 60 * 1000;
-      const diffDaysRaw = Math.floor((today - startDate) / msInDay);
-      const diffDays = Math.max(0, Math.min(diffDaysRaw, days - 1)); // Asegurar que diffDays esté entre 0 y (days-1)
+    // Calcular días transcurridos desde el inicio
+    const msInDay = 24 * 60 * 60 * 1000;
+    const diffDaysRaw = Math.floor((today - startDate) / msInDay);
+    const diffDays = Math.max(0, Math.min(diffDaysRaw, days - 1));
 
-      // Calcular cuánto se permite gastar hasta el final del día actual (incluyendo hoy)
-      const allowedSoFar = dailyLimit * (diffDays + 1);
+    // Calcular cuánto se permite gastar hasta el final del día actual (incluyendo hoy)
+    const allowedSoFar = dailyLimit * (diffDays + 1);
 
-      const expensesSoFar = (transactions || [])
-        .filter(t => {
-          if (!t?.created_at) return false;
-          try {
-            const tDate = getLocalDateWithoutTime(new Date(t.created_at));
-            return tDate >= startDate && tDate <= today;
-          } catch (e) {
-            return false;
-          }
-        })
-        .filter(t => {
-          const amt = parseFloat(t.amount);
-          return !isNaN(amt) && amt < 0;
-        });
+    // Calcular gastos del período usando la misma lógica que GraphCard
+    const totalExpensesSoFar = (transactions || []).reduce((sum, tx) => {
+      const amt = parseFloat(tx.amount);
+      if (!isNaN(amt) && amt < 0 && tx.created_at) {
+        const txDateStr = extractDateString(tx.created_at);
+        const txDate = parseDateWithoutTimezone(txDateStr);
+        
+        // Solo contar gastos dentro del período de presupuesto
+        if (txDate >= startDate && txDate <= today) {
+          return sum + Math.abs(amt);
+        }
+      }
+      return sum;
+    }, 0);
 
-      const totalExpensesSoFar = expensesSoFar.reduce((acc, t) => {
-        const amt = parseFloat(t.amount);
-        return acc + (isNaN(amt) ? 0 : Math.abs(amt));
-      }, 0);
-
-      availableToday = allowedSoFar - totalExpensesSoFar;
-    }
+    availableToday = allowedSoFar - totalExpensesSoFar;
   }
 
   // Cálculo del total disponible con validaciones robustas
