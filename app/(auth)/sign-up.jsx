@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Text, TextInput, TouchableOpacity, View, Image, Alert } from 'react-native';
+import MaskedView from '@react-native-masked-view/masked-view';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSignUp, useOAuth } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { styles } from '@/assets/styles/auth.styles.js';
@@ -254,7 +256,43 @@ export default function SignUpScreen() {
           source={require("../../assets/images/createaccount.png")}
           style={styles.illustration}
         />
-        <Text style={styles.title}>Start Your Journey!</Text>
+        <View style={{ alignItems: 'center', width: '100%' }}>
+          <Text
+            style={[ 
+              styles.title,
+              {
+                color: '#256029',
+                fontSize: 34,
+                fontWeight: 'bold',
+                textAlign: 'center',
+                letterSpacing: 1,
+                fontFamily: 'sans-serif',
+                textShadowColor: 'rgba(0,0,0,0.08)',
+                textShadowOffset: { width: 0, height: 3 },
+                textShadowRadius: 8,
+                marginBottom: 0,
+              },
+            ]}
+          >
+            Ready to Fly?
+          </Text>
+          <MaskedView
+            style={{ height: 5, width: 170, marginTop: 8, borderRadius: 3, alignSelf: 'center' }}
+            maskElement={
+              <View style={{ backgroundColor: 'black', height: 5, width: 170, borderRadius: 3 }} />
+            }
+          >
+            <LinearGradient
+              colors={['#256029', '#43cea2', '#a8e063']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={{ height: 5, width: 170, borderRadius: 3 }}
+            />
+          </MaskedView>
+          <Text style={{ color: '#256029', fontSize: 15, textAlign: 'center', opacity: 0.7, fontStyle: 'italic', fontWeight: '500' , marginBottom: '14', marginTop: '6'}}>
+            Take off with your budget
+          </Text>
+        </View>
 
         {error ? (
           <View style={styles.errorBox}>
@@ -332,9 +370,20 @@ export default function SignUpScreen() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.button} onPress={onSignUpPress}>
-          <Text style={styles.buttonText}>Sign Up</Text>
-        </TouchableOpacity>
+        <LinearGradient
+          colors={['#256029', '#43cea2', '#a8e063']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.button, { padding: 0 }]}
+        >
+          <TouchableOpacity
+            style={{ width: '100%', alignItems: 'center' }}
+            onPress={onSignUpPress}
+            activeOpacity={0.85}
+          >
+            <Text style={[styles.buttonText, { color: '#fff', fontWeight: 'bold', letterSpacing: 1 }]}>Sign Up</Text>
+          </TouchableOpacity>
+        </LinearGradient>
 
         <Text style={[styles.dividerText, { marginTop: -2 }]}>OR</Text>
 

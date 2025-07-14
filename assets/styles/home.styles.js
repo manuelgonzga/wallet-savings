@@ -687,7 +687,7 @@ export const styles = StyleSheet.create({
   // Enhanced Filter panel styles
   indexFilterPanel: {
     position: 'absolute',
-    top: 10,
+    top: 20,
     left: 16,
     right: 16,
     backgroundColor: COLORS.white,
@@ -1429,6 +1429,7 @@ export const styles = StyleSheet.create({
   historyContent: {
     flex: 1,
     padding: 16,
+    marginTop: -14,
   },
   section: {
     marginBottom: 24,

@@ -237,6 +237,32 @@ export const useUserSettings = (userId) => {
     }
   };
 
+    // *** Aquí agregamos la función para borrar configuración específica por settings_tag ***
+  const deleteSettingsByTag = async (settingsTag) => {
+    if (!settingsTag) {
+      Alert.alert("Error", "Settings tag is required to delete");
+      return false;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/settings/${settingsTag}/delete`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to delete settings");
+      }
+
+      Alert.alert("Success", "Budget Period deleted successfully");
+      return true;
+    } catch (error) {
+      console.error("Error deleting settings by tag:", error);
+      Alert.alert("Error", error.message);
+      return false;
+    }
+  };
+
   return {
     settings,
     settingsHistory,
@@ -248,5 +274,6 @@ export const useUserSettings = (userId) => {
     updateSpendingLimit,
     updatePeriodDays,
     deleteSettings,
+    deleteSettingsByTag,
   };
 };

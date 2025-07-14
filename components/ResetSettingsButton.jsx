@@ -10,8 +10,7 @@ export const ResetSettingsButton = () => {
   const handleNewPeriod = () => {
     Alert.alert(
       'New Budget Period',
-      'Start a new budget period? Your current period will be saved in history and you can set new budget parameters.',
-      [
+      'Ready to start fresh? We’ll save your current budget, but you won’t be able to open or change it again.',      [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Create New Period',

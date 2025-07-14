@@ -11,6 +11,7 @@ import {
   Keyboard,
   Platform
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useUser, useAuth } from "@clerk/clerk-expo";
 import { useState, useEffect } from 'react';
@@ -140,22 +141,104 @@ const EditScreen = () => {
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <ScrollView contentContainerStyle={styles.scrollViewContent}>
           <View style={styles.container}>
-      {/* HEADER */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Edit Expense</Text>
-        <TouchableOpacity
-          style={[styles.saveButtonContainer, isLoading && styles.saveButtonDisabled]}
-          onPress={handleUpdate}
-          disabled={isLoading}
-        >
-          <Text style={styles.saveButton}>{isLoading ? "Saving..." : "Save"}</Text>
-        </TouchableOpacity>
+      {/* HEADER (copied from create.jsx for visual consistency) */}
+      <View style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1000,
+        backgroundColor: '#F1F8E9',
+        paddingTop: 20,
+        paddingBottom: 8,
+        paddingHorizontal: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: '#E0E0E0',
+        elevation: 3,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 3,
+      }}>
+        <View style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: 36,
+        }}>
+          <TouchableOpacity 
+            style={{ padding: 8 }}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-back" size={24} color={COLORS.text} />
+          </TouchableOpacity>
+          <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flex: 1,
+          }}>
+            {/* Decorative left bar (full height, covers left of title) */}
+            <View style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'flex-end',
+              marginRight: 8,
+            }}>
+              <LinearGradient
+                colors={['#4CAF50', '#2E7D32']}
+                style={{ width: 3, height: 28, borderRadius: 2 }}
+              />
+            </View>
+            {/* Icon container */}
+            <View style={{
+              width: 28,
+              height: 28,
+              borderRadius: 14,
+              backgroundColor: 'rgba(76, 175, 80, 0.15)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 8,
+              borderWidth: 1,
+              borderColor: 'rgba(76, 175, 80, 0.3)',
+            }}>
+              <Ionicons name="create-outline" size={14} color="#4CAF50" />
+            </View>
+            {/* Title text */}
+            <Text style={{
+              fontSize: 18,
+              fontWeight: '700',
+              color: '#2c3e50',
+              letterSpacing: 0.3,
+            }}>
+              Edit
+              <Text style={{ color: '#4CAF50', fontWeight: '800' }}> Expense</Text>
+            </Text>
+            {/* Decorative right bar (full height, covers right of title) */}
+            <View style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'flex-start',
+              marginLeft: 8,
+            }}>
+              <LinearGradient
+                colors={['#2E7D32', '#4CAF50']}
+                style={{ width: 3, height: 28, borderRadius: 2 }}
+              />
+            </View>
+          </View>
+          {/* Save button (right) */}
+          <TouchableOpacity
+            style={[styles.saveButtonContainer, isLoading && styles.saveButtonDisabled]}
+            onPress={handleUpdate}
+            disabled={isLoading}
+          >
+            <Text style={styles.saveButton}>{isLoading ? "Saving..." : "Save"}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <View style={styles.card}>
+      <View style={styles.card} marginTop={90}>
         {/* AMOUNT */}
         <View style={styles.amountContainer}>
           <TextInput

@@ -510,7 +510,7 @@ export default function Page() {
               />
               <View>
                 <Text style={[styles.welcomeText, styles.indexWelcomeText]}>
-                  Welcome Back 👋
+                  Safe in the nest. 🌿
                 </Text>
                 <Text style={[styles.usernameText, styles.indexUsernameText]}>
                   {username}
@@ -535,8 +535,11 @@ export default function Page() {
             </View>
           </View>
 
-          {/* BUDGET PERIOD INDICATOR */}
-          <BudgetPeriodIndicator settings={settings} summary={summary} />
+      {/* Divider debajo del header */}
+      <View style={{ height: 1, backgroundColor: '#E0E0E0', marginHorizontal: 20, marginTop: -35, marginBottom: 40 }} />
+
+      {/* BUDGET PERIOD INDICATOR */}
+      <BudgetPeriodIndicator settings={settings} summary={summary} />
 
           {/* SWIPE BALANCE CARD */}
           <SwipeBalance 

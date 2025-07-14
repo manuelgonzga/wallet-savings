@@ -1,6 +1,6 @@
 // constants/colors.js
 
-const forestTheme = {
+const nestlyTheme = {
   primary: "#2E7D32",     // Verde bosque principal (mantén este)
   primaryLight: "#E8F5E8", // Verde muy claro para fondos seleccionados
   background: "#F1F8E9",  // Verde muy claro, más suave y cálido
@@ -19,9 +19,6 @@ const forestTheme = {
   surface: "#E8F5E8",     // Superficie para elementos secundarios
 };
 
-export const THEMES = {
-  forest: forestTheme,
-};
 
 // Exportar tema por defecto como fallback estático
-export const COLORS = forestTheme;
+export const COLORS = nestlyTheme;

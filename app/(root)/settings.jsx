@@ -16,6 +16,7 @@ import ContactModal from "../../components/ContactModal";
 import TermsModal from "../../components/TermsModal";
 import PrivacyModal from "../../components/PrivacyModal";
 import { getCurrencySymbol } from "@/constants/currencies";
+import { LinearGradient } from 'expo-linear-gradient';
 
 
 export default function SettingsScreen() {
@@ -216,17 +217,109 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>
-          Settings
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <View style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 1000,
+              backgroundColor: '#F1F8E9',
+              paddingTop: 20,  // Reducido de 50 a 45
+              paddingBottom: 8,  // Reducido de 12 a 8
+              paddingHorizontal: 20,
+              borderBottomWidth: 1,
+              borderBottomColor: '#E0E0E0',
+              elevation: 3,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.1,
+              shadowRadius: 3,
+            }}>
+              <View style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                height: 36,  // Reducido de 44 a 36
+              }}>
+                <TouchableOpacity 
+                  style={{
+                    padding: 8,
+                  }}
+                  onPress={() => router.back()}
+                >
+                  <Ionicons name="arrow-back" size={24} color={COLORS.text} />
+                </TouchableOpacity>
+                
+                <View style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flex: 1,
+                }}>
+                  {/* Decorative left element */}
+                  <View style={{
+                    width: 3,
+                    height: 20,
+                    borderRadius: 2,
+                    marginRight: 8,
+                  }}>
+                    <LinearGradient
+                      colors={['#4CAF50', '#2E7D32']}
+                      style={{
+                        flex: 1,
+                        borderRadius: 2,
+                      }}
+                    />
+                  </View>
+                  
+                  {/* Icon container */}
+                  <View style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    backgroundColor: 'rgba(76, 175, 80, 0.15)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginRight: 8,
+                    borderWidth: 1,
+                    borderColor: 'rgba(76, 175, 80, 0.3)',
+                  }}>
+                    <Ionicons name="settings-outline" size={24} color="#4CAF50" />
 
-      <View style={styles.divider} />
+                  </View>
+                  
+                  {/* Title text */}
+                  <Text style={{
+                    fontSize: 18,
+                    fontWeight: '700',
+                    color: '#2c3e50',
+                    letterSpacing: 0.3,
+                  }}>
+                    Settings
+                  </Text>
+                  
+                  {/* Decorative right element */}
+                  <View style={{
+                    width: 3,
+                    height: 20,
+                    borderRadius: 2,
+                    marginLeft: 8,
+                  }}>
+                    <LinearGradient
+                      colors={['#2E7D32', '#4CAF50']}
+                      style={{
+                        flex: 1,
+                        borderRadius: 2,
+                      }}
+                    />
+                  </View>
+                </View>
+                
+                <View style={{ width: 40 }} />
+              </View>
+            </View>
+      
+      <View style={styles.divider} marginTop={60}/>
 
       <ScrollView
         contentContainerStyle={styles.scrollContainer}

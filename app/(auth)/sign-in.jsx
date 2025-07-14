@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   Image,
 } from "react-native";
+import MaskedView from '@react-native-masked-view/masked-view';
+import { LinearGradient } from 'expo-linear-gradient';
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
@@ -81,7 +83,45 @@ export default function SignInScreen() {
           style={styles.illustration}
         />
 
-        <Text style={styles.title}>Good to see you!</Text>
+        <View style={{ alignItems: 'center', marginBottom: 16 }}>
+          <View style={{ alignItems: 'center', width: '100%' }}>
+            <Text
+              style={[ 
+                styles.title,
+                {
+                  color: '#256029',
+                  fontSize: 34,
+                  fontWeight: 'bold',
+                  textAlign: 'center',
+                  letterSpacing: 1,
+                  fontFamily: 'sans-serif',
+                  textShadowColor: 'rgba(0,0,0,0.08)',
+                  textShadowOffset: { width: 0, height: 3 },
+                  textShadowRadius: 8,
+                  marginBottom: 0,
+                },
+              ]}
+            >
+              Back to the Nest
+            </Text>
+            <MaskedView
+              style={{ height: 5, width: 170, marginTop: 8, borderRadius: 3, alignSelf: 'center' }}
+              maskElement={
+                <View style={{ backgroundColor: 'black', height: 5, width: 170, borderRadius: 3 }} />
+              }
+            >
+              <LinearGradient
+                colors={['#256029', '#43cea2', '#a8e063']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={{ height: 5, width: 170, borderRadius: 3 }}
+              />
+            </MaskedView>
+            <Text style={{ color: '#256029', fontSize: 15, textAlign: 'center', marginTop: 6, opacity: 0.7, fontStyle: 'italic', fontWeight: '500' }}>
+              Nestled in financial comfort
+            </Text>
+          </View>
+        </View>
 
         {error ? (
           <View style={styles.errorBox}>
@@ -111,9 +151,24 @@ export default function SignInScreen() {
           onChangeText={(password) => setPassword(password)}
         />
 
-        <TouchableOpacity style={styles.button} onPress={onSignInPress}>
-          <Text style={styles.buttonText}>Sign In</Text>
-        </TouchableOpacity>
+        <LinearGradient
+          colors={['#256029', '#43cea2', '#a8e063']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.button, { padding: 0 }]}
+        >
+          <TouchableOpacity
+            style={{
+              width: '100%',
+              alignItems: 'center',
+              // fallback a 12 si styles.googleButton no tiene paddingVertical
+            }}
+            onPress={onSignInPress}
+            activeOpacity={0.85}
+          >
+            <Text style={[styles.buttonText, { color: '#fff', fontWeight: 'bold', letterSpacing: 1 }]}>Sign In</Text>
+          </TouchableOpacity>
+        </LinearGradient>
 
         {/* OR Divider */}
         <Text style={styles.dividerText} marginTop={-2}>OR</Text>

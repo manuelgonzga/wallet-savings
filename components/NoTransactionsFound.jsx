@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View, Alert } from "react-native"
 import { styles } from "../assets/styles/home.styles";
 import { COLORS } from "../constants/colors";
 import { useRouter } from "expo-router";
+import { Image } from "react-native";
 
 const NoTransactionsFound = ({ budgetExpired = false }) => {
     const router = useRouter();
@@ -29,12 +30,22 @@ const NoTransactionsFound = ({ budgetExpired = false }) => {
 
     return(
         <View style={styles.emptyState}>
-            <Ionicons
-                name={budgetExpired ? "time-outline" : "receipt-outline"}
-                size={60}
-                color={COLORS.textLight}
-                style={styles.emptyStateIcon}
-            />
+            {budgetExpired ? (
+                <Ionicons
+                    name="time-outline"
+                    size={60}
+                    color={COLORS.textLight}
+                    style={styles.emptyStateIcon}
+                />
+            ) : (
+                <>
+                    {/* Cambia el icono por una imagen personalizada */}
+                    <Image
+                        source={require('../assets/images/bird_running.png')}
+                        style={[styles.emptyStateIcon, { width: 400, height: 120, resizeMode: 'contain', marginBottom: -15, marginTop: -24 }]}
+                    />
+                </>
+            )}
             <Text style={styles.emptyStateTitle}>
                 {budgetExpired ? "Budget period has ended" : "No transactions yet"}
             </Text>

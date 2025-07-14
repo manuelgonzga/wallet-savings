@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
   },
 
   illustration: {
-    width: 230,
+    width: 280,
     height: 280,
     alignSelf: "center",
     marginBottom: 10,
@@ -19,6 +19,8 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.15,
     shadowRadius: 6,
+    marginBottom: -10,
+    marginTop: -30,
   },
 
   title: {

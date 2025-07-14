@@ -1,0 +1,25 @@
+# Dependencias y configuraciones de git
+node_modules
+.git
+
+# Archivos de logs y cachés temporales
+*.log
+.expo
+dist
+build
+
+# Configuraciones de editores y sistemas operativos
+.vscode
+.DS_Store
+.idea
+*.iml
+
+# Archivos de compilación, salidas y bundler
+android
+ios
+.gradle
+*.keystore
+
+# Archivos temporales y de sistema
+*.tmp
+*.swp
