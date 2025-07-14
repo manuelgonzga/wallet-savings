@@ -8,7 +8,7 @@ export default function Layout() {
   if(!isLoaded) return null;
 
   if (!isSignedIn) {
-    return <Redirect href={'/sign-in'} />;
+    return <Redirect href={'../auth/sign-in'} />;
   }
 
   return <Stack screenOptions={{ headerShown: false }}/>;
